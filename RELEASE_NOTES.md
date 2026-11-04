@@ -1,3 +1,9 @@
+# Unreleased
+
+- Solar outages longer than 48 hours now go to ERA5. Their length is measured
+  before fully dark hours are zeroed; previously night split a week-long outage
+  into daytime pieces that were each filled by repeating a nearby day.
+
 # Release 1.4.0 — station catalogue and TMY references
 
 `list_stations()` and `smhi2epw stations --json` describe available SMHI MetObs
