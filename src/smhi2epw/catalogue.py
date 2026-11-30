@@ -351,10 +351,11 @@ def usable_years(
 
     Examples
     --------
-    >>> s, e = _year_bounds_ms(2001)
-    >>> station = CatalogueStation(1, "X", 57.0, 12.0, 10.0, True,
-    ...     {p: ParameterCoverage(p, s, e, True) for p in AMY_PARAMETERS})
-    >>> usable_years(station)
+    >>> from smhi2epw.catalogue import (
+    ...     AMY_PARAMETERS, CatalogueStation, ParameterCoverage, usable_years)
+    >>> s, e = 978307200000, 1009843199999  # all of 2001, UTC milliseconds
+    >>> spans = {p: ParameterCoverage(p, s, e, True) for p in AMY_PARAMETERS}
+    >>> usable_years(CatalogueStation(1, "X", 57.0, 12.0, 10.0, True, spans))
     [2001]
     """
     if not 0.0 < min_coverage <= 1.0:
