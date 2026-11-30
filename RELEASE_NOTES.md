@@ -4,8 +4,9 @@
 stations: ID, name, position, elevation, active flag and per-parameter record
 spans, as versioned JSON. `usable_years()` returns the years a station can
 supply; its defaults follow AMY compilation and can be relaxed for recovery.
-`tmy_references()` and `smhi2epw tmy --json` list links to published TMYx
-files without hosting them.
+`tmy_references()` and `smhi2epw tmy --json` read Climate.OneBuilding.org's
+station index at run time and list links to its TMYx files for a country,
+without hosting them.
 
 # Release 1.3.0 — batch weather and morphing
 

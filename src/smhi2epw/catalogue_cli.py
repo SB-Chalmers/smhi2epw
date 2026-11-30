@@ -17,7 +17,7 @@ from ._logging import configure_cli
 from .catalogue import DEFAULT_CATALOGUE_PARAMETERS, list_stations, usable_years
 from .errors import Smhi2EpwError
 from .ingestion import CachedClient
-from .tmy import tmy_references_document
+from .tmy import ONEBUILDING_EUROPE_INDEX, tmy_references, tmy_references_document
 
 
 def _emit(text: str, output: Optional[Path]) -> None:
@@ -26,6 +26,10 @@ def _emit(text: str, output: Optional[Path]) -> None:
         print(text)
     else:
         output.write_text(text + "\n", encoding="utf-8")
+
+
+#: Re-read OneBuilding's index weekly; it changes when new files are published.
+TMY_INDEX_TTL_S = 7 * 24 * 3600
 
 
 def _coord(value: Optional[float]) -> str:
@@ -55,13 +59,31 @@ def main(argv: list[str]) -> int:
     stations.add_argument(
         "--active-only", action="store_true", help="omit inactive stations"
     )
-    stations.add_argument("--cache-dir", default=".smhi_cache")
-    stations.add_argument("--refresh", action="store_true")
     tmy = commands.add_parser(
-        "tmy", help="list reference links to third-party typical-year files"
+        "tmy", help="list links to OneBuilding TMYx files for a country"
     )
     tmy.add_argument("--json", action="store_true", help="print the JSON list")
+    tmy.add_argument(
+        "--country", default="SWE", help="ISO 3166-1 alpha-3 code (default: SWE)"
+    )
+    tmy.add_argument(
+        "--all-periods",
+        action="store_true",
+        help="list every period, not only the newest file per station",
+    )
+    tmy.add_argument(
+        "--index-url",
+        default=ONEBUILDING_EUROPE_INDEX,
+        help="OneBuilding KML station index (default: WMO Region 6, Europe)",
+    )
+    tmy.add_argument(
+        "--no-fallback",
+        action="store_true",
+        help="fail instead of using the bundled snapshot when offline",
+    )
     for command in (stations, tmy):
+        command.add_argument("--cache-dir", default=".smhi_cache")
+        command.add_argument("--refresh", action="store_true")
         command.add_argument("--output", type=Path, help="write to a file")
         command.add_argument(
             "--log-level",
@@ -72,15 +94,27 @@ def main(argv: list[str]) -> int:
     with configure_cli(args.log_level, "smhi2epw"):
         try:
             if args.command == "tmy":
-                document = tmy_references_document()
+                refs = tmy_references(
+                    args.country,
+                    client=CachedClient(
+                        cache_dir=args.cache_dir or None,
+                        cache_ttl=TMY_INDEX_TTL_S,
+                        refresh=args.refresh,
+                    ),
+                    index_url=args.index_url,
+                    newest_only=not args.all_periods,
+                    offline_fallback=not args.no_fallback,
+                )
+                document = tmy_references_document(refs, args.country)
                 if args.json:
                     _emit(
                         json.dumps(document, ensure_ascii=False, indent=2), args.output
                     )
                 else:
                     lines = [
-                        f"{r['id']:<52} {_coord(r['latitude'])} {_coord(r['longitude'])}  {r['url']}"
-                        for r in document["references"]
+                        f"{r.wmo} {_coord(r.latitude)} {_coord(r.longitude)}  "
+                        f"{r.period or '-':<9}  {r.name}"
+                        for r in refs
                     ]
                     lines.append(f"Source: {document['source']}. {document['licence']}")
                     _emit("\n".join(lines), args.output)

@@ -77,10 +77,17 @@ versioned catalogue (schema ``smhi2epw.station-catalogue``), ``--active-only``
 to drop closed stations, and ``--output FILE`` to save it. It makes one bulk
 request per parameter and reuses the ``--cache-dir`` cache.
 
-``smhi2epw tmy --json`` prints links to published typical-year (TMYx) EPW
-files. smhi2epw never downloads or redistributes these files; fetch them from
-the publisher under its terms. Coordinates are the publisher's own (file header
-or its station index, stated per entry), and matching a site to a file is left to the caller.
+``smhi2epw tmy --json`` lists links to Climate.OneBuilding.org TMYx files for
+one country (``--country``, default ``SWE``), one file per station with the
+newest period (``--all-periods`` for every period). It reads OneBuilding's own
+KML station index at run time (``--index-url``; default: the WMO Region 6,
+Europe index) and caches it for a week, so new OneBuilding files appear
+without changes to smhi2epw. Positions are OneBuilding's station positions.
+If the index cannot be fetched, a bundled snapshot of the Swedish rows from an
+older copy of the index is used, and each entry says so in ``index_source``;
+``--no-fallback`` turns this off. smhi2epw never downloads or redistributes
+the files; fetch them from OneBuilding under its terms. Matching a site to a
+file is left to the caller.
 
 Batch generation and morphing
 -----------------------------

@@ -11,3 +11,4 @@ recursive-include tests/fixtures *.py
 include examples/data/pvlib_validation_2026-10-06.json
 global-exclude *.jar *.JAR *.crdownload *.jar.part
 recursive-include tests/fixtures *.json
+recursive-include tests/fixtures *.kml

@@ -11,7 +11,7 @@ Public API
 - :class:`EPWConfig`: compilation configuration.
 - :class:`StationMeta`: station metadata container.
 - :func:`list_stations` / :func:`usable_years`: SMHI station catalogue.
-- :func:`tmy_references`: links to third-party typical-year files.
+- :func:`tmy_references`: links to OneBuilding typical-year (TMYx) files.
 - :class:`Smhi2EpwError`: common expected-error boundary.
 
 Examples

@@ -10,6 +10,11 @@ from smhi2epw import cli, list_stations, tmy_references, usable_years
 from smhi2epw import constants as C
 from smhi2epw.catalogue import CATALOGUE_SCHEMA, CATALOGUE_VERSION
 from smhi2epw.errors import IngestionError, ValidationError
+from smhi2epw.tmy import (
+    ONEBUILDING_EUROPE_INDEX,
+    SNAPSHOT_SOURCE,
+    parse_onebuilding_kml,
+)
 
 FIXTURE = Path(__file__).parent / "fixtures" / "metobs_station_lists.json"
 NOW = datetime(2025, 4, 8, tzinfo=timezone.utc)
@@ -146,26 +151,76 @@ def test_cli_stations_error_returns_one(monkeypatch, capsys):
     assert "ERROR" in capsys.readouterr().err
 
 
-def test_tmy_references_only_point_to_publisher():
-    refs = tmy_references()
-    assert len(refs) == len({ref.id for ref in refs}) > 0
-    for ref in refs:
-        assert ref.url.startswith("https://climate.onebuilding.org/")
-        assert ref.url.endswith(f"/{ref.id}.zip")
-        assert ref.epw_file == f"{ref.id}.epw"
-        assert ref.licence and ref.source
-        assert 55 < ref.latitude < 70 and 10 < ref.longitude < 25
-        assert ref.coordinates_source in {"file_header", "onebuilding_index"}
-    goteborg = next(ref for ref in refs if ref.wmo == "025120")
-    # Coordinates come from the file header (Säve airport), not the city centre.
+KML = (Path(__file__).parent / "fixtures" / "onebuilding_index_sample.kml").read_text(
+    "utf-8"
+)
+
+
+class IndexClient:
+    """Serve the recorded KML index, or fail like an unreachable host."""
+
+    def __init__(self, text=KML):
+        self.text = text
+        self.urls = []
+
+    def get_text(self, url, suffix="txt"):
+        self.urls.append((url, suffix))
+        if self.text is None:
+            raise IngestionError(f"request failed: {url}")
+        return self.text
+
+
+def test_tmy_reads_live_index_and_keeps_newest_period():
+    client = IndexClient()
+    refs = tmy_references("swe", client=client)
+    assert client.urls == [(ONEBUILDING_EUROPE_INDEX, "kml")]
+    assert [(r.wmo, r.period) for r in refs] == [
+        ("020130", None),
+        ("025120", "2011-2025"),
+        ("026330", "2007-2021"),
+    ]
+    goteborg = refs[1]
     assert (goteborg.latitude, goteborg.longitude, goteborg.elevation_m) == (
         57.775,
         11.87,
         18.0,
     )
-    assert goteborg.coordinates_source == "file_header"
-    assert tmy_references(country="swe") == refs
-    assert tmy_references(country="NOR") == ()
+    assert goteborg.url.endswith("/SWE_VG_Goteborg.City.AP.025120_TMYx.2011-2025.zip")
+    assert goteborg.epw_file == "SWE_VG_Goteborg.City.AP.025120_TMYx.2011-2025.epw"
+    assert goteborg.name == "Goteborg.City.AP" and goteborg.region == "VG"
+    assert goteborg.index_source == ONEBUILDING_EUROPE_INDEX
+    assert goteborg.licence and goteborg.source
+
+
+def test_tmy_all_periods_and_other_countries():
+    refs = tmy_references("SWE", client=IndexClient(), newest_only=False)
+    assert [r.period for r in refs if r.wmo == "025120"] == [
+        None,
+        "2009-2023",
+        "2011-2025",
+    ]
+    (oslo,) = tmy_references("NOR", client=IndexClient())
+    assert oslo.country == "NOR" and oslo.wmo == "014920"
+    with pytest.raises(ValidationError):
+        tmy_references("Sweden", client=IndexClient())
+
+
+def test_tmy_skips_broken_and_non_tmyx_placemarks():
+    wmos = {r.wmo for r in parse_onebuilding_kml(KML, "x")}
+    assert "026999" not in wmos and "026998" not in wmos
+
+
+def test_tmy_falls_back_to_marked_snapshot_when_offline():
+    refs = tmy_references("SWE", client=IndexClient(text=None))
+    assert len(refs) > 200
+    assert {r.index_source for r in refs} == {SNAPSHOT_SOURCE}
+    assert all(r.url.startswith("https://climate.onebuilding.org/") for r in refs)
+    goteborg = next(r for r in refs if r.wmo == "025120")
+    assert (goteborg.latitude, goteborg.longitude) == (57.775, 11.87)
+    with pytest.raises(IngestionError):
+        tmy_references("SWE", client=IndexClient(text=None), offline_fallback=False)
+    with pytest.raises(IngestionError):
+        tmy_references("NOR", client=IndexClient(text=None))
 
 
 def test_package_ships_no_weather_files():
@@ -173,8 +228,12 @@ def test_package_ships_no_weather_files():
     assert not list(data.glob("*.epw")) and not list(data.glob("*.zip"))
 
 
-def test_cli_tmy_json(capsys):
-    assert cli.main(["tmy", "--json"]) == 0
+def test_cli_tmy_json(monkeypatch, capsys):
+    monkeypatch.setattr(
+        "smhi2epw.catalogue_cli.CachedClient", lambda **_: IndexClient()
+    )
+    assert cli.main(["tmy", "--json", "--cache-dir", ""]) == 0
     document = json.loads(capsys.readouterr().out)
     assert document["schema"] == "smhi2epw.tmy-references"
-    assert document["references"]
+    assert document["country"] == "SWE"
+    assert len(document["references"]) == 3
