@@ -12,10 +12,11 @@ copied or redistributed by smhi2epw: each entry names its publisher, its
 download URL and a licence note, and users fetch the file from the publisher
 under the publisher's terms.
 
-Coordinates are those written in each file's own ``LOCATION`` header, which
-can differ from the town the file is named after (often an airport). Entries
-not yet checked against their file carry ``None`` rather than a guessed
-position. Matching a site or SMHI station to a TMY file is left to the caller.
+Coordinates are the publisher's own: either the file's ``LOCATION`` header or
+the publisher's station index, as stated per entry. They can differ from the
+town a file is named after (often an airport), so do not substitute city
+coordinates. Matching a site or SMHI station to a TMY file is left to the
+caller.
 
 Examples
 --------
@@ -52,8 +53,8 @@ class TmyReference:
     wmo
         Station identifier from the file (usually a WMO number).
     latitude, longitude, elevation_m
-        Position from the file's ``LOCATION`` header, or ``None`` where the
-        entry has not yet been checked against the file.
+        Position as published by the file's publisher. Elevation is ``None``
+        where only the publisher's station index was available.
     period
         Years the typical months were drawn from, e.g. ``"2009-2023"``.
     source
@@ -64,6 +65,9 @@ class TmyReference:
         EPW file name inside the downloaded archive.
     licence
         Licence or terms note; the publisher's own terms always apply.
+    coordinates_source
+        ``"file_header"`` when the position was read from the EPW itself, or
+        ``"onebuilding_index"`` when taken from the publisher's station index.
     """
 
     id: str
@@ -79,6 +83,7 @@ class TmyReference:
     url: str
     epw_file: str
     licence: str
+    coordinates_source: Optional[str] = None
 
 
 @lru_cache(maxsize=1)

@@ -79,8 +79,8 @@ request per parameter and reuses the ``--cache-dir`` cache.
 
 ``smhi2epw tmy --json`` prints links to published typical-year (TMYx) EPW
 files. smhi2epw never downloads or redistributes these files; fetch them from
-the publisher under its terms. Coordinates come from each file's own header,
-and matching a site to a file is left to the caller.
+the publisher under its terms. Coordinates are the publisher's own (file header
+or its station index, stated per entry), and matching a site to a file is left to the caller.
 
 Batch generation and morphing
 -----------------------------

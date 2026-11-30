@@ -154,7 +154,8 @@ def test_tmy_references_only_point_to_publisher():
         assert ref.url.endswith(f"/{ref.id}.zip")
         assert ref.epw_file == f"{ref.id}.epw"
         assert ref.licence and ref.source
-        assert (ref.latitude is None) == (ref.longitude is None)
+        assert 55 < ref.latitude < 70 and 10 < ref.longitude < 25
+        assert ref.coordinates_source in {"file_header", "onebuilding_index"}
     goteborg = next(ref for ref in refs if ref.wmo == "025120")
     # Coordinates come from the file header (Säve airport), not the city centre.
     assert (goteborg.latitude, goteborg.longitude, goteborg.elevation_m) == (
@@ -162,6 +163,7 @@ def test_tmy_references_only_point_to_publisher():
         11.87,
         18.0,
     )
+    assert goteborg.coordinates_source == "file_header"
     assert tmy_references(country="swe") == refs
     assert tmy_references(country="NOR") == ()
 
