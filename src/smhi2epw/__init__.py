@@ -10,6 +10,8 @@ Public API
 - :func:`read_epw`: load an AMY or TMY into pandas.
 - :class:`EPWConfig`: compilation configuration.
 - :class:`StationMeta`: station metadata container.
+- :func:`list_stations` / :func:`usable_years`: SMHI station catalogue.
+- :func:`tmy_references`: links to third-party typical-year files.
 - :class:`Smhi2EpwError`: common expected-error boundary.
 
 Examples
@@ -24,11 +26,18 @@ import logging as _stdlib_logging
 from importlib.metadata import PackageNotFoundError, version
 
 from .batch import BatchResult, WeatherLocation, compile_amy_batch, plan_amy_batch
+from .catalogue import (
+    CatalogueStation,
+    StationCatalogue,
+    list_stations,
+    usable_years,
+)
 from .compiler import EPWConfig, compile_epw
 from .errors import DataGapError, IngestionError, Smhi2EpwError, ValidationError
 from .ingestion import StationMeta
 from .morphing import MorphConfig, MorphingError, MorphResult, morph_epw
 from .reader import EPW_COLUMNS, read_epw
+from .tmy import TmyReference, tmy_references
 
 __all__ = [
     "WeatherLocation",
@@ -47,6 +56,12 @@ __all__ = [
     "IngestionError",
     "ValidationError",
     "read_epw",
+    "list_stations",
+    "usable_years",
+    "StationCatalogue",
+    "CatalogueStation",
+    "tmy_references",
+    "TmyReference",
     "EPW_COLUMNS",
     "__version__",
 ]

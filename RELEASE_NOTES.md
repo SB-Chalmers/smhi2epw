@@ -1,3 +1,12 @@
+# Unreleased — station catalogue and TMY references
+
+`list_stations()` and `smhi2epw stations --json` describe available SMHI MetObs
+stations: ID, name, position, elevation, active flag and per-parameter record
+spans, as versioned JSON. `usable_years()` returns the years a station can
+supply; its defaults follow AMY compilation and can be relaxed for recovery.
+`tmy_references()` and `smhi2epw tmy --json` list links to published TMYx
+files without hosting them.
+
 # Release 1.3.0 — batch weather and morphing
 
 Generate AMY batches across locations and years with retained artifact and

@@ -67,6 +67,21 @@ The CLI returns zero on success, one for handled package failures, and two for
 invalid command syntax. Error messages are written to standard error, making
 the command suitable for scripts and CI jobs.
 
+Listing stations and typical-year files
+---------------------------------------
+
+``smhi2epw stations`` lists SMHI MetObs stations with their position, active
+flag and the completed years each one can supply for an AMY (all five required
+parameters cover the whole year, from 1999 on). Add ``--json`` for the
+versioned catalogue (schema ``smhi2epw.station-catalogue``), ``--active-only``
+to drop closed stations, and ``--output FILE`` to save it. It makes one bulk
+request per parameter and reuses the ``--cache-dir`` cache.
+
+``smhi2epw tmy --json`` prints links to published typical-year (TMYx) EPW
+files. smhi2epw never downloads or redistributes these files; fetch them from
+the publisher under its terms. Coordinates come from each file's own header,
+and matching a site to a file is left to the caller.
+
 Batch generation and morphing
 -----------------------------
 
