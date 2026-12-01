@@ -1,4 +1,4 @@
-# Unreleased — station catalogue and TMY references
+# Release 1.4.0 — station catalogue and TMY references
 
 `list_stations()` and `smhi2epw stations --json` describe available SMHI MetObs
 stations: ID, name, position, elevation, active flag and per-parameter record
