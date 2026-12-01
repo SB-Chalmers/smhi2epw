@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test fixture: hand-made in the layout of OneBuilding's Region6_Europe_TMYx_EPW_Processing_locations.kml (one Placemark per file). Station positions are OneBuilding's; the 2011-2025 Goteborg entry and the broken entries are invented to exercise the parser. -->
+<kml xmlns="http://earth.google.com/kml/2.1">
+<Document>
+  <name>Reg6_Europe_TMYx_EPW_Processing locations in GoogleEarth KML format</name>
+  <Placemark> id="Reg6_Europe_TMYx_Data">
+    <name>Reg6_Europe_TMYx Data</name>
+  <Placemark>
+    <name>Goteborg.City.AP VG SWE</name>
+    <description><![CDATA[<table><tr><td colspan="2"><b>SWE VG Goteborg.City.AP.025120 TMYx.2009-2023</b></td></tr>
+       <tr><td>NCEI ISD/ERA5 - #years=[12] Period of Record=2009-2023</td></tr>
+       <tr><td>URL https://climate.onebuilding.org/WMO_Region_6_Europe/SWE_Sweden/VG_Vastra_Gotaland/SWE_VG_Goteborg.City.AP.025120_TMYx.2009-2023.zip</td></tr>
+       <tr><td>WMO <b>025120</b></td></tr></table>]]></description>
+   <styleUrl>#weatherlocation</styleUrl>
+   <Point>
+     <altitudeMode>absolute</altitudeMode>
+     <coordinates>11.87000,57.77500,18.0</coordinates>
+   </Point>
+  </Placemark>
+  <Placemark>
+    <name>Goteborg.City.AP VG SWE</name>
+    <description><![CDATA[<table><tr><td colspan="2"><b>SWE VG Goteborg.City.AP.025120 TMYx.2011-2025</b></td></tr>
+       <tr><td>NCEI ISD/ERA5 - #years=[12] Period of Record=2009-2023</td></tr>
+       <tr><td>URL https://climate.onebuilding.org/WMO_Region_6_Europe/SWE_Sweden/VG_Vastra_Gotaland/SWE_VG_Goteborg.City.AP.025120_TMYx.2011-2025.zip</td></tr>
+       <tr><td>WMO <b>025120</b></td></tr></table>]]></description>
+   <styleUrl>#weatherlocation</styleUrl>
+   <Point>
+     <altitudeMode>absolute</altitudeMode>
+     <coordinates>11.87000,57.77500,18.0</coordinates>
+   </Point>
+  </Placemark>
+  <Placemark>
+    <name>Goteborg.City.AP VG SWE</name>
+    <description><![CDATA[<table><tr><td colspan="2"><b>SWE VG Goteborg.City.AP.025120 TMYx</b></td></tr>
+       <tr><td>NCEI ISD/ERA5 - #years=[12] Period of Record=2009-2023</td></tr>
+       <tr><td>URL https://climate.onebuilding.org/WMO_Region_6_Europe/SWE_Sweden/VG_Vastra_Gotaland/SWE_VG_Goteborg.City.AP.025120_TMYx.zip</td></tr>
+       <tr><td>WMO <b>025120</b></td></tr></table>]]></description>
+   <styleUrl>#weatherlocation</styleUrl>
+   <Point>
+     <altitudeMode>absolute</altitudeMode>
+     <coordinates>11.87000,57.77500,18.0</coordinates>
+   </Point>
+  </Placemark>
+  <Placemark>
+    <name>Lund.Sol SN SWE</name>
+    <description><![CDATA[<table><tr><td colspan="2"><b>SWE SN Lund.Sol.026330 TMYx.2007-2021</b></td></tr>
+       <tr><td>NCEI ISD/ERA5 - #years=[12] Period of Record=2009-2023</td></tr>
+       <tr><td>URL https://climate.onebuilding.org/WMO_Region_6_Europe/SWE_Sweden/SN_Skane/SWE_SN_Lund.Sol.026330_TMYx.2007-2021.zip</td></tr>
+       <tr><td>WMO <b>026330</b></td></tr></table>]]></description>
+   <styleUrl>#weatherlocation</styleUrl>
+   <Point>
+     <altitudeMode>absolute</altitudeMode>
+     <coordinates>13.21220,55.71390,73.0</coordinates>
+   </Point>
+  </Placemark>
+  <Placemark>
+    <name>Ritsem NB SWE</name>
+    <description><![CDATA[<table><tr><td colspan="2"><b>SWE NB Ritsem.020130 TMYx</b></td></tr>
+       <tr><td>NCEI ISD/ERA5 - #years=[12] Period of Record=2009-2023</td></tr>
+       <tr><td>URL https://climate.onebuilding.org/WMO_Region_6_Europe/SWE_Sweden/NB_Norrbotten/SWE_NB_Ritsem.020130_TMYx.zip</td></tr>
+       <tr><td>WMO <b>020130</b></td></tr></table>]]></description>
+   <styleUrl>#weatherlocation</styleUrl>
+   <Point>
+     <altitudeMode>absolute</altitudeMode>
+     <coordinates>17.47110,67.72690,525.0</coordinates>
+   </Point>
+  </Placemark>
+  <Placemark>
+    <name>Oslo.Blindern OS NOR</name>
+    <description><![CDATA[<table><tr><td colspan="2"><b>NOR OS Oslo.Blindern.014920 TMYx.2009-2023</b></td></tr>
+       <tr><td>NCEI ISD/ERA5 - #years=[12] Period of Record=2009-2023</td></tr>
+       <tr><td>URL https://climate.onebuilding.org/WMO_Region_6_Europe/NOR_Norway/OS_Oslo/NOR_OS_Oslo.Blindern.014920_TMYx.2009-2023.zip</td></tr>
+       <tr><td>WMO <b>014920</b></td></tr></table>]]></description>
+   <styleUrl>#weatherlocation</styleUrl>
+   <Point>
+     <altitudeMode>absolute</altitudeMode>
+     <coordinates>10.72000,59.94200,94.0</coordinates>
+   </Point>
+  </Placemark>
+  <Placemark>
+    <name>Broken SN SWE</name>
+    <description><![CDATA[<table><tr><td colspan="2"><b>SWE SN Broken.026999 TMYx.2009-2023</b></td></tr>
+       <tr><td>NCEI ISD/ERA5 - #years=[12] Period of Record=2009-2023</td></tr>
+       <tr><td>URL https://climate.onebuilding.org/WMO_Region_6_Europe/SWE_Sweden/SN_Skane/SWE_SN_Broken.026999_TMYx.2009-2023.zip</td></tr>
+       <tr><td>WMO <b>026999</b></td></tr></table>]]></description>
+   <styleUrl>#weatherlocation</styleUrl>
+   <Point>
+     <altitudeMode>absolute</altitudeMode>
+     <coordinates>not-a-number,55.0,1</coordinates>
+   </Point>
+  </Placemark>
+  <Placemark>
+    <name>Other dataset SWE</name>
+    <description><![CDATA[<table><tr><td colspan="2"><b>SWE XX Other.026998 IMS</b></td></tr>
+       <tr><td>NCEI ISD/ERA5 - #years=[12] Period of Record=2009-2023</td></tr>
+       <tr><td>URL https://climate.onebuilding.org/WMO_Region_6_Europe/SWE_Sweden/SN_Skane/SWE_SN_Other.026998_IMS.2010.zip</td></tr>
+       <tr><td>WMO <b>026998</b></td></tr></table>]]></description>
+   <styleUrl>#weatherlocation</styleUrl>
+   <Point>
+     <altitudeMode>absolute</altitudeMode>
+     <coordinates>13.0,55.0,1</coordinates>
+   </Point>
+  </Placemark>
+</Document>
+</kml>

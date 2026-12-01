@@ -36,7 +36,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="smhi2epw",
         description="Compile requested-year SMHI weather with ERA5 recovery into an EnergyPlus .epw file.",
-        epilog="Also available: smhi2epw batch --help; smhi2epw morph --help.",
+        epilog=(
+            "Also available: smhi2epw batch --help; smhi2epw morph --help; "
+            "smhi2epw stations --help; smhi2epw tmy --help."
+        ),
     )
     parser.add_argument(
         "--log-level",
@@ -166,6 +169,10 @@ def main(argv=None) -> int:
         from .workflow_cli import main as workflow_main
 
         return workflow_main(argv)
+    if argv and argv[0] in {"stations", "tmy"}:
+        from .catalogue_cli import main as catalogue_main
+
+        return catalogue_main(argv)
     parser = build_parser()
     args = parser.parse_args(argv)
     with configure_cli(args.log_level, "smhi2epw"):

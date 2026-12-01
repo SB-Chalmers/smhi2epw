@@ -23,6 +23,24 @@ Reader
 
 .. autodata:: smhi2epw.EPW_COLUMNS
 
+Station catalogue and TMY references
+------------------------------------
+
+.. autofunction:: smhi2epw.list_stations
+
+.. autofunction:: smhi2epw.usable_years
+
+.. autoclass:: smhi2epw.StationCatalogue
+   :members:
+
+.. autoclass:: smhi2epw.CatalogueStation
+   :members:
+
+.. autofunction:: smhi2epw.tmy_references
+
+.. autoclass:: smhi2epw.TmyReference
+   :members:
+
 Weather batches and morphing
 ----------------------------
 
