@@ -1,0 +1,344 @@
+{
+ "_note": "Trimmed SMHI MetObs parameter/{p}.json listings. Station names, positions and overall date spans are copied from SMHI's public station list (April 2025 snapshot). Two per-parameter spans are shortened on purpose to exercise coverage rules: Göteborg A pressure from 2005-07-01, Kiruna Flygplats wind speed until 2023-03-31. Two malformed entries are added to parameter 1.",
+ "listings": {
+  "1": {
+   "key": "1",
+   "title": "Lufttemperatur",
+   "station": [
+    {
+     "name": "Göteborg A",
+     "owner": "SMHI",
+     "ownerCategory": "CLIMATE",
+     "measuringStations": "CORE",
+     "id": 71420,
+     "height": 3.038,
+     "latitude": 57.7156,
+     "longitude": 11.9924,
+     "active": true,
+     "from": -283996800000,
+     "to": 1744027200000,
+     "key": "71420",
+     "updated": 1744027200000,
+     "title": "Lufttemperatur - Göteborg A: Välj tidsutsnitt"
+    },
+    {
+     "name": "Kiruna Flygplats",
+     "owner": "SMHI",
+     "ownerCategory": "CLIMATE",
+     "measuringStations": "CORE",
+     "id": 180940,
+     "height": 459.0,
+     "latitude": 67.827,
+     "longitude": 20.3387,
+     "active": true,
+     "from": -394588800000,
+     "to": 1744027200000,
+     "key": "180940",
+     "updated": 1744027200000,
+     "title": "Lufttemperatur - Kiruna Flygplats: Välj tidsutsnitt"
+    },
+    {
+     "name": "Abisko Aut",
+     "owner": "SMHI",
+     "ownerCategory": "CLIMATE",
+     "measuringStations": "CORE",
+     "id": 188790,
+     "height": 392.235,
+     "latitude": 68.3538,
+     "longitude": 18.8164,
+     "active": true,
+     "from": 481161600000,
+     "to": 1744027200000,
+     "key": "188790",
+     "updated": 1744027200000,
+     "title": "Lufttemperatur - Abisko Aut: Välj tidsutsnitt"
+    },
+    {
+     "name": "Abisko",
+     "owner": "SMHI",
+     "ownerCategory": "CLIMATE",
+     "measuringStations": "CORE",
+     "id": 188800,
+     "height": 393.38,
+     "latitude": 68.3538,
+     "longitude": 18.8166,
+     "active": false,
+     "from": -1798761600000,
+     "to": 1580515199000,
+     "key": "188800",
+     "updated": 1744027200000,
+     "title": "Lufttemperatur - Abisko: Välj tidsutsnitt"
+    },
+    {
+     "name": "Broken entry",
+     "key": "999001",
+     "latitude": "not-a-number",
+     "longitude": 12.0,
+     "from": 0,
+     "to": 1
+    },
+    {
+     "name": "No key",
+     "latitude": 57.0,
+     "longitude": 12.0,
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  "3": {
+   "key": "3",
+   "title": "Vindriktning",
+   "station": [
+    {
+     "name": "Göteborg A",
+     "owner": "SMHI",
+     "ownerCategory": "CLIMATE",
+     "measuringStations": "CORE",
+     "id": 71420,
+     "height": 3.038,
+     "latitude": 57.7156,
+     "longitude": 11.9924,
+     "active": true,
+     "from": -283996800000,
+     "to": 1744027200000,
+     "key": "71420",
+     "updated": 1744027200000,
+     "title": "Vindriktning - Göteborg A: Välj tidsutsnitt"
+    },
+    {
+     "name": "Kiruna Flygplats",
+     "owner": "SMHI",
+     "ownerCategory": "CLIMATE",
+     "measuringStations": "CORE",
+     "id": 180940,
+     "height": 459.0,
+     "latitude": 67.827,
+     "longitude": 20.3387,
+     "active": true,
+     "from": -394588800000,
+     "to": 1744027200000,
+     "key": "180940",
+     "updated": 1744027200000,
+     "title": "Vindriktning - Kiruna Flygplats: Välj tidsutsnitt"
+    },
+    {
+     "name": "Abisko Aut",
+     "owner": "SMHI",
+     "ownerCategory": "CLIMATE",
+     "measuringStations": "CORE",
+     "id": 188790,
+     "height": 392.235,
+     "latitude": 68.3538,
+     "longitude": 18.8164,
+     "active": true,
+     "from": 481161600000,
+     "to": 1744027200000,
+     "key": "188790",
+     "updated": 1744027200000,
+     "title": "Vindriktning - Abisko Aut: Välj tidsutsnitt"
+    }
+   ]
+  },
+  "4": {
+   "key": "4",
+   "title": "Vindhastighet",
+   "station": [
+    {
+     "name": "Göteborg A",
+     "owner": "SMHI",
+     "ownerCategory": "CLIMATE",
+     "measuringStations": "CORE",
+     "id": 71420,
+     "height": 3.038,
+     "latitude": 57.7156,
+     "longitude": 11.9924,
+     "active": true,
+     "from": -283996800000,
+     "to": 1744027200000,
+     "key": "71420",
+     "updated": 1744027200000,
+     "title": "Vindhastighet - Göteborg A: Välj tidsutsnitt"
+    },
+    {
+     "name": "Kiruna Flygplats",
+     "owner": "SMHI",
+     "ownerCategory": "CLIMATE",
+     "measuringStations": "CORE",
+     "id": 180940,
+     "height": 459.0,
+     "latitude": 67.827,
+     "longitude": 20.3387,
+     "active": false,
+     "from": -394588800000,
+     "to": 1680303600000,
+     "key": "180940",
+     "updated": 1744027200000,
+     "title": "Vindhastighet - Kiruna Flygplats: Välj tidsutsnitt"
+    },
+    {
+     "name": "Abisko Aut",
+     "owner": "SMHI",
+     "ownerCategory": "CLIMATE",
+     "measuringStations": "CORE",
+     "id": 188790,
+     "height": 392.235,
+     "latitude": 68.3538,
+     "longitude": 18.8164,
+     "active": true,
+     "from": 481161600000,
+     "to": 1744027200000,
+     "key": "188790",
+     "updated": 1744027200000,
+     "title": "Vindhastighet - Abisko Aut: Välj tidsutsnitt"
+    }
+   ]
+  },
+  "6": {
+   "key": "6",
+   "title": "Relativ Luftfuktighet",
+   "station": [
+    {
+     "name": "Göteborg A",
+     "owner": "SMHI",
+     "ownerCategory": "CLIMATE",
+     "measuringStations": "CORE",
+     "id": 71420,
+     "height": 3.038,
+     "latitude": 57.7156,
+     "longitude": 11.9924,
+     "active": true,
+     "from": -283996800000,
+     "to": 1744027200000,
+     "key": "71420",
+     "updated": 1744027200000,
+     "title": "Relativ Luftfuktighet - Göteborg A: Välj tidsutsnitt"
+    },
+    {
+     "name": "Kiruna Flygplats",
+     "owner": "SMHI",
+     "ownerCategory": "CLIMATE",
+     "measuringStations": "CORE",
+     "id": 180940,
+     "height": 459.0,
+     "latitude": 67.827,
+     "longitude": 20.3387,
+     "active": true,
+     "from": -394588800000,
+     "to": 1744027200000,
+     "key": "180940",
+     "updated": 1744027200000,
+     "title": "Relativ Luftfuktighet - Kiruna Flygplats: Välj tidsutsnitt"
+    },
+    {
+     "name": "Abisko Aut",
+     "owner": "SMHI",
+     "ownerCategory": "CLIMATE",
+     "measuringStations": "CORE",
+     "id": 188790,
+     "height": 392.235,
+     "latitude": 68.3538,
+     "longitude": 18.8164,
+     "active": true,
+     "from": 481161600000,
+     "to": 1744027200000,
+     "key": "188790",
+     "updated": 1744027200000,
+     "title": "Relativ Luftfuktighet - Abisko Aut: Välj tidsutsnitt"
+    }
+   ]
+  },
+  "9": {
+   "key": "9",
+   "title": "Lufttryck reducerat havsytans nivå",
+   "station": [
+    {
+     "name": "Göteborg A",
+     "owner": "SMHI",
+     "ownerCategory": "CLIMATE",
+     "measuringStations": "CORE",
+     "id": 71420,
+     "height": 3.038,
+     "latitude": 57.7156,
+     "longitude": 11.9924,
+     "active": true,
+     "from": 1120176000000,
+     "to": 1744027200000,
+     "key": "71420",
+     "updated": 1744027200000,
+     "title": "Lufttryck reducerat havsytans nivå - Göteborg A: Välj tidsutsnitt"
+    },
+    {
+     "name": "Kiruna Flygplats",
+     "owner": "SMHI",
+     "ownerCategory": "CLIMATE",
+     "measuringStations": "CORE",
+     "id": 180940,
+     "height": 459.0,
+     "latitude": 67.827,
+     "longitude": 20.3387,
+     "active": true,
+     "from": -394588800000,
+     "to": 1744027200000,
+     "key": "180940",
+     "updated": 1744027200000,
+     "title": "Lufttryck reducerat havsytans nivå - Kiruna Flygplats: Välj tidsutsnitt"
+    },
+    {
+     "name": "Abisko Aut",
+     "owner": "SMHI",
+     "ownerCategory": "CLIMATE",
+     "measuringStations": "CORE",
+     "id": 188790,
+     "height": 392.235,
+     "latitude": 68.3538,
+     "longitude": 18.8164,
+     "active": true,
+     "from": 481161600000,
+     "to": 1744027200000,
+     "key": "188790",
+     "updated": 1744027200000,
+     "title": "Lufttryck reducerat havsytans nivå - Abisko Aut: Välj tidsutsnitt"
+    }
+   ]
+  },
+  "16": {
+   "key": "16",
+   "title": "Total molnmängd",
+   "station": [
+    {
+     "name": "Göteborg A",
+     "owner": "SMHI",
+     "ownerCategory": "CLIMATE",
+     "measuringStations": "CORE",
+     "id": 71420,
+     "height": 3.038,
+     "latitude": 57.7156,
+     "longitude": 11.9924,
+     "active": true,
+     "from": -283996800000,
+     "to": 1744027200000,
+     "key": "71420",
+     "updated": 1744027200000,
+     "title": "Total molnmängd - Göteborg A: Välj tidsutsnitt"
+    },
+    {
+     "name": "Kiruna Flygplats",
+     "owner": "SMHI",
+     "ownerCategory": "CLIMATE",
+     "measuringStations": "CORE",
+     "id": 180940,
+     "height": 459.0,
+     "latitude": 67.827,
+     "longitude": 20.3387,
+     "active": true,
+     "from": -394588800000,
+     "to": 1744027200000,
+     "key": "180940",
+     "updated": 1744027200000,
+     "title": "Total molnmängd - Kiruna Flygplats: Välj tidsutsnitt"
+    }
+   ]
+  }
+ }
+}

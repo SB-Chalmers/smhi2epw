@@ -67,7 +67,7 @@ Issues = "https://github.com/SB-Chalmers/smhi2epw/issues"
 where = ["src"]
 
 [tool.setuptools.package-data]
-smhi2epw = ["py.typed"]
+smhi2epw = ["py.typed", "data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
