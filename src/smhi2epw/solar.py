@@ -96,7 +96,7 @@ def extraterrestrial_radiation(index: pd.DatetimeIndex, cos_zenith):
     """
     from . import constants as C
 
-    doy = index.tz_convert("UTC").dayofyear.to_numpy(dtype=float)
+    doy = index.tz_convert("UTC").day_of_year.to_numpy(dtype=float)
     # Integer UTC day-of-year preserves the existing daily ASCE correction.
     direct_normal = np.asarray(
         irradiance.get_extra_radiation(

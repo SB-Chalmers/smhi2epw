@@ -1,5 +1,8 @@
 # Unreleased
 
+`compile_epw` no longer raises pandas 4 deprecation warnings (`DatetimeIndex.dayofyear`,
+`DataFrame.drop(inplace=True)`) (#43).
+
 `read_epw` is now the shared EPW reader for the EPSM packages (#25).
 `calendar_year=` indexes the rows by the hours of a chosen year and fails unless
 the file covers it exactly. `require=` fails on missing values in named fields;

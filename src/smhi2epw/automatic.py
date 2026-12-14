@@ -396,7 +396,7 @@ def _finish_solar(
     """Close radiation per hour using provided direct values or Erbs estimates."""
     direct, clamped = P._finalize_solar(frame, ghi, measured, lat, lon)
     frame.attrs["automatic_clamped_dni_hours"] = clamped
-    frame.drop(columns=[C.METOBS_RADIATION_COLUMN], inplace=True)
+    del frame[C.METOBS_RADIATION_COLUMN]
     reanalysis_hours = int((tags["ghi"] == "reanalysis").sum())
     if reanalysis_hours:
         solar_source = (
