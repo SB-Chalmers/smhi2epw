@@ -445,3 +445,21 @@ def test_importing_the_reader_skips_heavy_modules():
         [sys.executable, "-c", code], capture_output=True, text=True, check=True
     )
     assert result.stdout.strip() == "[]"
+
+
+def test_read_epw_from_an_open_text_stream_matches_the_path(tmp_path: Path) -> None:
+    import hashlib
+    import io
+
+    path = _write_valid_epw(tmp_path / "weather.epw")
+    from_path = read_epw(path, calendar_year=2021)
+    text = path.read_text(encoding="utf-8")
+    stream = io.StringIO(text)
+    from_stream = read_epw(stream, calendar_year=2021)
+    pd.testing.assert_frame_equal(from_stream, from_path)
+    assert from_stream.attrs["sha256"] == from_path.attrs["sha256"]
+    assert from_stream.attrs["sha256"] == hashlib.sha256(text.encode()).hexdigest()
+    assert from_stream.attrs["source_path"] is None
+    assert not stream.closed
+    with pytest.raises(TypeError, match="text stream"):
+        read_epw(io.BytesIO(text.encode()))

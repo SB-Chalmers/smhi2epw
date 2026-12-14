@@ -8,6 +8,8 @@ the parsed header and the SHA-256 of the bytes it read. `read_epw_header` parses
 location, ground temperatures and data periods without the hourly rows.
 `attrs["header"]` now holds the header lines exactly as written. Top-level names
 are imported on first use, so reading a file no longer loads pvlib or requests.
+`read_epw` also accepts an open text stream, so a caller that already holds the
+file's text parses exactly those bytes; `attrs["source_path"]` is then `None` (#34).
 
 # Release 1.4.0 — station catalogue and TMY references
 
