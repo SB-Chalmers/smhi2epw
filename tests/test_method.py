@@ -15,11 +15,13 @@ from smhi2epw.method import METHOD_VERSION, recovery_method
 
 # Changing any value here changes the method. Raise METHOD_VERSION, update
 # docs/weather_recovery.rst and the release notes, then update this copy.
-FROZEN_V1 = {
+FROZEN_V2 = {
     "default_policy": "automatic",
     "short_gap_hours": 3,
     "max_gap_hours": 48,
     "profile_search_days": 7,
+    "donor_max_gap_hours": 48,
+    "solar_temporal_max_gap_hours": 3,
     "donor_max_distance_km": 75.0,
     "donor_max_stations": 3,
     "donor_accepted_quality": ["G", "Y"],
@@ -58,8 +60,8 @@ FROZEN_V1 = {
 
 def test_method_parameters_are_frozen():
     method = recovery_method()
-    assert (method["name"], method["version"]) == ("smhi2epw-gap-recovery", 1)
-    assert method["parameters"] == FROZEN_V1
+    assert (method["name"], method["version"]) == ("smhi2epw-gap-recovery", 2)
+    assert method["parameters"] == FROZEN_V2
 
 
 def test_recovery_docs_name_the_method_version():

@@ -52,7 +52,7 @@ reported alongside simulation studies:
   therefore use specification-defined missing tokens.
 
 * Results depend on the gap-recovery method version recorded in each receipt
-  (``recovery_method``); this release uses ``smhi2epw-gap-recovery`` version 1.
+  (``recovery_method``); this release uses ``smhi2epw-gap-recovery`` version 2.
   Report it with the package version. Rebuilding a file exactly needs the
   original raw cache; see :doc:`reproducibility`.
 

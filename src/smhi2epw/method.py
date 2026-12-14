@@ -16,7 +16,7 @@ Examples
 >>> from smhi2epw.method import recovery_method
 >>> method = recovery_method()
 >>> method["name"], method["version"]
-('smhi2epw-gap-recovery', 1)
+('smhi2epw-gap-recovery', 2)
 >>> method["parameters"]["short_gap_hours"]
 3
 """
@@ -30,7 +30,7 @@ from . import constants as C
 METHOD_NAME: Final[str] = "smhi2epw-gap-recovery"
 """Name of the gap-recovery method recorded in receipts."""
 
-METHOD_VERSION: Final[int] = 1
+METHOD_VERSION: Final[int] = 2
 """Version of the gap-recovery method. Raise it when any parameter changes."""
 
 
@@ -55,6 +55,8 @@ def recovery_method() -> dict[str, Any]:
             "short_gap_hours": C.SHORT_GAP_HOURS,
             "max_gap_hours": C.MAX_GAP_HOURS,
             "profile_search_days": C.PROFILE_SEARCH_DAYS,
+            "donor_max_gap_hours": C.DONOR_MAX_GAP_HOURS,
+            "solar_temporal_max_gap_hours": C.SOLAR_TEMPORAL_MAX_GAP_HOURS,
             "donor_max_distance_km": defaults["gap_fallback_max_distance_km"].default,
             "donor_max_stations": defaults["gap_fallback_max_stations"].default,
             "donor_accepted_quality": sorted(C.METOBS_ACCEPTED_QUALITY),

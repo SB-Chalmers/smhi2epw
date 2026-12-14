@@ -27,6 +27,17 @@ Each GitHub release now attaches `station-catalogue.json` and
 `tmy-references-swe.json`, built from the released wheel, for tools that read
 release files instead of running Python (#20).
 
+- Automatic mode: solar outages longer than 3 hours go to the next source
+  (STRÅNG for a measured-GHI outage, otherwise ERA5) instead of daily profiles.
+  Their length is measured before fully dark hours are zeroed; previously night
+  split a week-long outage into daytime pieces that were each filled by
+  repeating a nearby day, so ERA5 was never reached.
+- Automatic mode: general-weather outages longer than 48 hours skip assessed
+  donors and go to ERA5. Strict mode keeps donors at any length.
+- Both limits are set in `constants.py` and recorded in every receipt. They
+  raise the gap-recovery method to `smhi2epw-gap-recovery` version 2; see
+  `docs/weather_recovery.rst`.
+
 # Release 1.4.0 — station catalogue and TMY references
 
 `list_stations()` and `smhi2epw stations --json` describe available SMHI MetObs
