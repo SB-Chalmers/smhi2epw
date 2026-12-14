@@ -1,7 +1,6 @@
 {
   "date": "2026-10-21",
   "status": "development integration; real FWG calculations unverified",
-  "branch": "codex/amy-scenario-morphing",
   "base": "origin/dev at fd21431",
   "distribution_status": "development wheel using existing 1.2.0 metadata; not a new release",
   "python": "3.12.3",

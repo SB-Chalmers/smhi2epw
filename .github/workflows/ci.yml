@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [dev, main, 'codex/**']
+    branches: [dev, main]
     tags: ["v*"]
   pull_request:
   schedule:
@@ -34,6 +34,12 @@ jobs:
           mypy src/smhi2epw
       - name: Offline tests
         run: pytest -q -m "not network and not energyplus and not fwg"
+
+  agent-artefacts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: SB-Chalmers/epsm/.github/actions/agent-artefact-check@dev
 
   minimum-dependencies:
     runs-on: ubuntu-latest

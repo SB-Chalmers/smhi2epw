@@ -1,7 +1,6 @@
 {
   "recorded_at_utc": "2026-10-21T07:49:58.097799+00:00",
   "status": "Python integration and live AMY generation passed; real FWG execution pending incomplete JAR downloads",
-  "branch": "codex/amy-scenario-morphing",
   "base": "origin/dev at fd21431",
   "supersedes_environment_only": "morphing-verification.json; original dated evidence is retained",
   "python": "3.12.3",

@@ -1,7 +1,6 @@
 {
   "recorded_at_utc": "2026-10-21T09:05:05.781995+00:00",
   "status": "Passed real Global SSP and Europe RCP gates, live combined batch, pinned setup recreation, and offline package checks",
-  "branch": "codex/amy-scenario-morphing",
   "global_jar": {
     "path": "/Users/ssanjay/Downloads/FutureWeatherGenerator-CMIP6-Global-v5.2.0 (1).jar",
     "bytes": 3693110201,
