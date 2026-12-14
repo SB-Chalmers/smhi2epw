@@ -17,6 +17,10 @@ calendar month and the joins are smoothed. `assess_tmy` compares any typical
 year with the record it should represent. See the
 [typical-year guide](docs/typical_year.rst).
 
+Each GitHub release now attaches `station-catalogue.json` and
+`tmy-references-swe.json`, built from the released wheel, for tools that read
+release files instead of running Python (#20).
+
 # Release 1.4.0 — station catalogue and TMY references
 
 `list_stations()` and `smhi2epw stations --json` describe available SMHI MetObs

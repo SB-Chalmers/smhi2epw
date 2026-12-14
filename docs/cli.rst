@@ -89,6 +89,14 @@ older copy of the index is used, and each entry says so in ``index_source``;
 the files; fetch them from OneBuilding under its terms. Matching a site to a
 file is left to the caller.
 
+Each GitHub release also carries both lists as files, built by the release
+workflow from the released wheel: ``station-catalogue.json`` (the output of
+``smhi2epw stations --json``, with default ``amy_years`` per station) and
+``tmy-references-swe.json`` (``smhi2epw tmy --json --country SWE``). They are
+snapshots taken when the release was made, for tools such as EPSM Studio that
+read release files rather than run Python. Check ``index_source`` in the TMY
+list to see whether it came from the live index or the bundled snapshot.
+
 Weather library
 ---------------
 

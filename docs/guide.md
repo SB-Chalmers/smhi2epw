@@ -110,9 +110,11 @@ ruff check src tests examples docs
 python -m sphinx -W --keep-going -b html docs docs/_build/html
 ```
 
-The [CI workflow](../.github/workflows/ci.yml) also checks minimum dependencies,
-installed wheels, notebooks, and required EnergyPlus cases. Live provider tests
-run separately on the weekly schedule.
+Pull requests run these checks on Python 3.13 in the [CI workflow](../.github/workflows/ci.yml).
+The [release workflow](../.github/workflows/release.yml) runs every supported
+Python version, minimum dependencies, installed wheels, notebooks and the
+required EnergyPlus cases on `v*` tags or on request. Live provider tests run
+weekly in the [provider workflow](../.github/workflows/network.yml).
 
 ## License
 

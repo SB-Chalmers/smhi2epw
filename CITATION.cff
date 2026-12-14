@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use smhi2epw in your research, please cite it as below, with the version you used."
+title: "smhi2epw: complete-year EnergyPlus weather files from SMHI observations"
+type: software
+authors:
+  - family-names: Somanath
+    given-names: Sanjay
+    affiliation: Chalmers University of Technology
+  - family-names: Hollberg
+    given-names: Alexander
+    affiliation: Chalmers University of Technology
+repository-code: "https://github.com/SB-Chalmers/smhi2epw"
+license: MIT
+abstract: "Builds complete-year EnergyPlus weather files from SMHI observations and STRÅNG solar data, with documented gap recovery."
+keywords:
+  - weather data
+  - EnergyPlus
+  - EPW
+  - SMHI
+  - Sweden
+  - actual meteorological year
