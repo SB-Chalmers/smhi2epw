@@ -97,6 +97,15 @@ snapshots taken when the release was made, for tools such as EPSM Studio that
 read release files rather than run Python. Check ``index_source`` in the TMY
 list to see whether it came from the live index or the bundled snapshot.
 
+Weather library
+---------------
+
+``--library PATH`` on the compile command reuses a file stored in a weather
+library, or builds and stores it, then copies it to ``OUTPUT``; ``--recipe``
+names the recipe (default ``gap-type-rule-v1``). ``smhi2epw library`` has
+``init``, ``import``, ``search`` and ``export`` subcommands. See
+:doc:`weather_library`.
+
 Batch generation and morphing
 -----------------------------
 

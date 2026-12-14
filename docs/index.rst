@@ -40,6 +40,7 @@ analyses suitable for students and practitioners.
    reproducibility
    weather_recovery
    typical_year
+   weather_library
    troubleshooting
    bibliography
 

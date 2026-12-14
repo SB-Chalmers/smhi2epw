@@ -38,7 +38,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Compile requested-year SMHI weather with ERA5 recovery into an EnergyPlus .epw file.",
         epilog=(
             "Also available: smhi2epw batch --help; smhi2epw morph --help; "
-            "smhi2epw stations --help; smhi2epw tmy --help."
+            "smhi2epw stations --help; smhi2epw tmy --help; smhi2epw library --help."
         ),
     )
     parser.add_argument(
@@ -136,6 +136,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--gap-fallback-max-distance-km", type=float, default=75.0)
     parser.add_argument("--gap-fallback-max-stations", type=int, default=3)
+    parser.add_argument(
+        "--library",
+        default=None,
+        help="weather library folder: reuse a stored file or build and store it, "
+        "then copy it to OUTPUT (see smhi2epw library --help)",
+    )
+    parser.add_argument(
+        "--recipe",
+        default="default",
+        help="library recipe (default: gap-type-rule-v1); used with --library",
+    )
     return parser
 
 
@@ -169,6 +180,10 @@ def main(argv=None) -> int:
         from .workflow_cli import main as workflow_main
 
         return workflow_main(argv)
+    if argv and argv[0] == "library":
+        from .library_cli import main as library_main
+
+        return library_main(argv)
     if argv and argv[0] in {"stations", "tmy"}:
         from .catalogue_cli import main as catalogue_main
 
@@ -203,6 +218,8 @@ def main(argv=None) -> int:
             radiation_station_auto=not args.no_radiation,
             radiation_station_max_distance_km=args.radiation_station_max_distance,
         )
+        if args.library is not None:
+            return _from_library(args)
         try:
             result = compile_epw(config)
         except Smhi2EpwError as exc:
@@ -219,6 +236,42 @@ def main(argv=None) -> int:
         )
         print(f"Weather: {classification}; {len(warnings)} warning(s)")
         return 0
+
+
+def _from_library(args: argparse.Namespace) -> int:
+    """Fetch or build the request through a library and copy it to OUTPUT."""
+    import shutil
+    from pathlib import Path
+
+    from .batch import WeatherLocation
+    from .library import WeatherLibrary, get_weather
+
+    output = Path(args.output)
+    if output.exists():
+        print(f"error: '{output}' exists", file=sys.stderr)
+        return 1
+    location = WeatherLocation(
+        "cli",
+        station_id=args.station,
+        latitude=args.latitude,
+        longitude=args.longitude,
+        city=args.city,
+        region=args.region,
+        country=args.country,
+        utc_offset=args.utc_offset,
+        target_elevation_m=args.target_elevation_m,
+    )
+    try:
+        entry = get_weather(
+            location, args.year, args.recipe, library=WeatherLibrary(args.library)
+        )
+    except Smhi2EpwError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    shutil.copyfile(entry.path, output)
+    print(f"OK: {entry.location_key} {entry.year} {entry.recipe} -> {output}")
+    print(f"sha256 {entry.sha256} ({entry.status})")
+    return 0
 
 
 if __name__ == "__main__":  # pragma: no cover
