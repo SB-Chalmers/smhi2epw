@@ -37,6 +37,7 @@ analyses suitable for students and practitioners.
    pipeline
    limitations
    provenance
+   reproducibility
    weather_recovery
    typical_year
    troubleshooting

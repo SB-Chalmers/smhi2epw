@@ -11,6 +11,12 @@ are imported on first use, so reading a file no longer loads pvlib or requests.
 `read_epw` also accepts an open text stream, so a caller that already holds the
 file's text parses exactly those bytes; `attrs["source_path"]` is then `None` (#34).
 
+The gap-recovery method is frozen for this release as `smhi2epw-gap-recovery`
+version 1 (#24). Every receipt records its name, version and parameters under
+`recovery_method`, and a test pins the parameters. A new
+[reproducibility guide](docs/reproducibility.rst) explains how to rebuild a file
+byte for byte from the release and its raw cache, which the test suite checks.
+
 `compile_tmy` builds a typical year from ten or more actual years with the
 ISO 15927-4 method (#23): the most typical real month is picked for each
 calendar month and the joins are smoothed. `assess_tmy` compares any typical
