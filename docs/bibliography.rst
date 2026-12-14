@@ -34,3 +34,8 @@ Bibliography and source documentation
 * Alduchov, O. A., and Eskridge, R. E. (1996). Improved Magnus form
   approximation of saturation vapor pressure. *Journal of Applied
   Meteorology*, 35(4), 601--609.
+* ISO 15927-4:2005. *Hygrothermal performance of buildings — Calculation and
+  presentation of climatic data — Part 4: Hourly data for assessing the annual
+  energy use for heating and cooling.* Used by :doc:`typical_year`.
+* Finkelstein, J. M., and Schafer, R. E. (1971). Improved goodness-of-fit
+  tests. *Biometrika*, 58(3), 641--645.

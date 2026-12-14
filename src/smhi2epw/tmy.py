@@ -5,8 +5,9 @@
 # License: See LICENSE at the project root.
 """Find published typical meteorological year (TMYx) files for a country.
 
-smhi2epw compiles actual years from SMHI data and does not build typical
-years. Many studies still need a typical-year baseline, so this module reads
+smhi2epw compiles actual years from SMHI data, and
+:func:`smhi2epw.compile_tmy` builds a typical year from them. Studies that want
+a published typical-year baseline instead can use this module: it reads
 Climate.OneBuilding.org's own station index at run time and returns links to
 its TMYx files. Nothing is maintained by hand in smhi2epw: when OneBuilding
 publishes new files or periods, they appear here on the next refresh.
