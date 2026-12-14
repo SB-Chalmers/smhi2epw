@@ -89,6 +89,15 @@ older copy of the index is used, and each entry says so in ``index_source``;
 the files; fetch them from OneBuilding under its terms. Matching a site to a
 file is left to the caller.
 
+Weather library
+---------------
+
+``--library PATH`` on the compile command reuses a file stored in a weather
+library, or builds and stores it, then copies it to ``OUTPUT``; ``--recipe``
+names the recipe (default ``gap-type-rule-v1``). ``smhi2epw library`` has
+``init``, ``import``, ``search`` and ``export`` subcommands. See
+:doc:`weather_library`.
+
 Batch generation and morphing
 -----------------------------
 

@@ -14,6 +14,8 @@ Public API
 - :func:`list_stations` / :func:`usable_years`: SMHI station catalogue.
 - :func:`compile_tmy` / :func:`assess_tmy`: build a typical year from actual
   years with ISO 15927-4, and compare it with the record.
+- :func:`get_weather` / :class:`WeatherLibrary`: shared weather library that
+  builds each file once.
 - :func:`tmy_references`: links to OneBuilding typical-year (TMYx) files.
 - :class:`Smhi2EpwError`: common expected-error boundary.
 
@@ -67,6 +69,10 @@ _EXPORTS = {
     "TmyResult": ".typical_year",
     "assess_tmy": ".typical_year",
     "compile_tmy": ".typical_year",
+    "LibraryMiss": ".library",
+    "WeatherFile": ".library",
+    "WeatherLibrary": ".library",
+    "get_weather": ".library",
 }
 
 if TYPE_CHECKING:
@@ -80,6 +86,7 @@ if TYPE_CHECKING:
     from .compiler import EPWConfig, compile_epw
     from .errors import DataGapError, IngestionError, Smhi2EpwError, ValidationError
     from .ingestion import StationMeta
+    from .library import LibraryMiss, WeatherFile, WeatherLibrary, get_weather
     from .morphing import MorphConfig, MorphingError, MorphResult, morph_epw
     from .reader import (
         ENERGYPLUS_REQUIRED_FIELDS,
@@ -143,6 +150,10 @@ __all__ = [
     "assess_tmy",
     "TmyResult",
     "MonthSelection",
+    "get_weather",
+    "WeatherLibrary",
+    "WeatherFile",
+    "LibraryMiss",
     "EPW_COLUMNS",
     "__version__",
 ]

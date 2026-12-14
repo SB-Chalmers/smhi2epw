@@ -49,6 +49,21 @@ Typical years
 
 .. autoclass:: smhi2epw.MonthSelection
 
+Weather library
+---------------
+
+.. autofunction:: smhi2epw.get_weather
+
+.. autoclass:: smhi2epw.WeatherLibrary
+   :members: lookup, publish, search, pin, pins, export, raw_cache
+
+.. autoclass:: smhi2epw.WeatherFile
+
+.. autoexception:: smhi2epw.LibraryMiss
+
+.. autodata:: smhi2epw.library.RECIPES
+   :no-value:
+
 Station catalogue and TMY references
 ------------------------------------
 
