@@ -35,12 +35,6 @@ jobs:
       - name: Offline tests
         run: pytest -q -m "not network and not energyplus and not fwg"
 
-  agent-artefacts:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: SB-Chalmers/epsm/.github/actions/agent-artefact-check@dev
-
   minimum-dependencies:
     runs-on: ubuntu-latest
     steps:
@@ -304,3 +298,7 @@ jobs:
       - run: pytest -q -m network
       - name: Exercise the live getting-started notebook
         run: jupyter execute --timeout=900 examples/00_getting_started.ipynb
+  artefacts:
+    uses: SB-Chalmers/epsm_development/.github/workflows/artefact-check.yml@dev
+    with:
+      handbook-ref: dev
