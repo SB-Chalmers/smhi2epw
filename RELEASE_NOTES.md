@@ -9,6 +9,12 @@ location, ground temperatures and data periods without the hourly rows.
 `attrs["header"]` now holds the header lines exactly as written. Top-level names
 are imported on first use, so reading a file no longer loads pvlib or requests.
 
+`compile_tmy` builds a typical year from ten or more actual years with the
+ISO 15927-4 method (#23): the most typical real month is picked for each
+calendar month and the joins are smoothed. `assess_tmy` compares any typical
+year with the record it should represent. See the
+[typical-year guide](docs/typical_year.rst).
+
 # Release 1.4.0 — station catalogue and TMY references
 
 `list_stations()` and `smhi2epw stations --json` describe available SMHI MetObs

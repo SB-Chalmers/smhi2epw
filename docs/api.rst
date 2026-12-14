@@ -37,6 +37,18 @@ Reader
 
 .. autoclass:: smhi2epw.DataPeriod
 
+Typical years
+-------------
+
+.. autofunction:: smhi2epw.compile_tmy
+
+.. autofunction:: smhi2epw.assess_tmy
+
+.. autoclass:: smhi2epw.TmyResult
+   :members:
+
+.. autoclass:: smhi2epw.MonthSelection
+
 Station catalogue and TMY references
 ------------------------------------
 

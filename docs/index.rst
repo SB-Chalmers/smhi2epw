@@ -38,6 +38,7 @@ analyses suitable for students and practitioners.
    limitations
    provenance
    weather_recovery
+   typical_year
    troubleshooting
    bibliography
 

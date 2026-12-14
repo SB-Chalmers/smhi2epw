@@ -68,6 +68,10 @@ Reader and constants
    :private-members:
    :no-index:
 
+.. automodule:: smhi2epw.typical_year
+   :members: finkelstein_schafer, METHOD, PRIMARY_PARAMETERS, SECONDARY_PARAMETER, SMOOTHING_HOURS, SMOOTHED_FIELDS
+   :no-index:
+
 .. automodule:: smhi2epw.constants
    :members:
    :no-index:
