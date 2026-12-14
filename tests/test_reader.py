@@ -258,3 +258,190 @@ def test_export_rejects_inconsistent_actual_year_headers(
     with pytest.raises(ValidationError, match=message):
         _write_valid_epw(path, 2020)
     assert path.read_text() == "preserve existing artifact"
+
+
+# Shared reader for the EPSM packages (Core, RC and the Database).
+
+_GROUND = (
+    "GROUND TEMPERATURES,2,.5,,,,-0.84,-1.66,-0.21,2.06,8.00,12.58,15.67,16.62,"
+    "15.01,11.45,6.70,2.29,2,1.2,1800,850,2.17,0.71,1.01,2.21,6.19,9.78,12.65,"
+    "14.20,13.87,11.85,8.57,5.10"
+)
+
+
+def _rewrite_header(path: Path, number: int, line: str) -> Path:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    lines[number] = line
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return path
+
+
+def _as_typical_year(path: Path) -> Path:
+    """Give the file month-day data periods and per-month source years."""
+    _rewrite_header(path, 7, "DATA PERIODS,1,1,Data,Sunday,1/ 1,12/31")
+    rows = list(csv.reader(path.read_text(encoding="utf-8").splitlines()))
+    for row in rows[8:]:
+        row[0] = str(2000 + int(row[1]))
+    path.write_text("\n".join(",".join(row) for row in rows) + "\n", encoding="utf-8")
+    return path
+
+
+def test_read_epw_header_parses_location_ground_and_periods(tmp_path):
+    from smhi2epw import read_epw_header
+
+    path = _rewrite_header(_write_valid_epw(tmp_path / "w.epw"), 3, _GROUND)
+    header = read_epw_header(path)
+
+    assert header.location.city == "Gothenburg"
+    assert header.location.latitude == pytest.approx(57.7156)
+    assert header.declared_year == 2021
+    assert len(header.lines) == 8
+    shallow, deep = header.ground_temperatures
+    assert shallow.depth_m == 0.5
+    assert shallow.conductivity_w_mk is None
+    assert shallow.monthly_c[0] == pytest.approx(-0.84)
+    assert len(shallow.monthly_c) == 12
+    assert shallow.annual_mean_c == pytest.approx(sum(shallow.monthly_c) / 12)
+    assert (deep.depth_m, deep.conductivity_w_mk, deep.density_kg_m3) == (
+        2.0,
+        1.2,
+        1800,
+    )
+    assert header.data_periods[0].start == (1, 1, 2021)
+    assert header.data_periods[0].records_per_hour == 1
+
+
+def test_read_epw_header_reads_only_the_header(tmp_path):
+    from smhi2epw import read_epw_header
+
+    path = _write_valid_epw(tmp_path / "w.epw")
+    lines = path.read_text(encoding="utf-8").splitlines()[:8] + ["not,data"]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    assert read_epw_header(path).ground_temperatures == ()
+
+
+def test_typical_year_declares_no_year(tmp_path):
+    from smhi2epw import read_epw_header
+
+    path = _as_typical_year(_write_valid_epw(tmp_path / "tmy.epw"))
+    header = read_epw_header(path)
+    assert header.declared_year is None
+    assert header.data_periods[0].start == (1, 1, None)
+
+
+@pytest.mark.parametrize(
+    "number,line,match",
+    [
+        (3, "GROUND TEMPERATURES,1,.5,,,,1,2,3", "GROUND TEMPERATURES"),
+        (7, "DATA PERIODS,1,1,Data,Sunday,January,12/31", "DATA PERIODS"),
+        (2, "COMMENTS 1,out of place", "TYPICAL/EXTREME"),
+    ],
+)
+def test_read_epw_header_rejects_malformed_records(tmp_path, number, line, match):
+    from smhi2epw import read_epw_header
+
+    path = _rewrite_header(_write_valid_epw(tmp_path / "w.epw"), number, line)
+    with pytest.raises(ValidationError, match=match):
+        read_epw_header(path)
+
+
+def test_read_epw_attaches_header_and_checksum_of_parsed_bytes(tmp_path):
+    import hashlib
+
+    from smhi2epw import EPWHeader
+
+    path = _write_valid_epw(tmp_path / "w.epw")
+    weather = read_epw(path)
+    assert weather.attrs["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert isinstance(weather.attrs["epw_header"], EPWHeader)
+    assert weather.attrs["header"] == weather.attrs["epw_header"].lines
+    assert weather.attrs["location"]["wmo_id"] == "999999"
+
+
+def test_calendar_year_indexes_hour_starts(tmp_path):
+    path = _write_valid_epw(tmp_path / "w.epw")
+    weather = read_epw(path, calendar_year=2021)
+    assert weather.index.name == "time"
+    assert weather.index[0] == pd.Timestamp("2021-01-01 00:00")
+    assert weather.index[-1] == pd.Timestamp("2021-12-31 23:00")
+    assert weather["hour"].iloc[0] == 1
+    assert read_epw(path).index[0] == 0
+
+
+def test_calendar_year_places_typical_year_on_any_common_year(tmp_path):
+    path = _as_typical_year(_write_valid_epw(tmp_path / "tmy.epw"))
+    weather = read_epw(path, calendar_year=2023)
+    assert weather.index[0] == pd.Timestamp("2023-01-01 00:00")
+    assert weather["year"].nunique() == 12
+
+
+@pytest.mark.parametrize("file_year,target", [(2021, 2024), (2020, 2023)])
+def test_calendar_year_refuses_leap_mismatch(tmp_path, file_year, target):
+    path = _write_valid_epw(tmp_path / "w.epw", file_year)
+    with pytest.raises(ValidationError, match=f"{target} has"):
+        read_epw(path, calendar_year=target)
+
+
+def test_calendar_year_checks_order_even_without_validation(tmp_path):
+    path = _write_valid_epw(tmp_path / "w.epw")
+    rows = list(csv.reader(path.read_text(encoding="utf-8").splitlines()))
+    rows[8], rows[9] = rows[9], rows[8]
+    path.write_text("\n".join(",".join(row) for row in rows) + "\n", encoding="utf-8")
+    with pytest.raises(ValidationError, match="hour by hour"):
+        read_epw(path, validate=False, calendar_year=2021)
+
+
+@pytest.mark.parametrize("missing_as_nan", [True, False])
+def test_require_rejects_missing_sentinels(tmp_path, missing_as_nan):
+    from smhi2epw import ENERGYPLUS_REQUIRED_FIELDS
+
+    path = _write_valid_epw(tmp_path / "w.epw")
+    rows = list(csv.reader(path.read_text(encoding="utf-8").splitlines()))
+    rows[20][EPW_COLUMNS.index("dni")] = "9999"
+    path.write_text("\n".join(",".join(row) for row in rows) + "\n", encoding="utf-8")
+
+    assert np.isnan(read_epw(path)["dni"].iloc[12])
+    with pytest.raises(
+        ValidationError, match="'dni' is missing on 1 data rows.*row 13"
+    ):
+        read_epw(
+            path, missing_as_nan=missing_as_nan, require=ENERGYPLUS_REQUIRED_FIELDS
+        )
+
+
+def test_require_rejects_unknown_field_names(tmp_path):
+    path = _write_valid_epw(tmp_path / "w.epw")
+    with pytest.raises(ValueError, match="temp_air"):
+        read_epw(path, require=["temp_air"])
+
+
+def test_values_agree_with_pvlib_reader(tmp_path):
+    """The reader RC used before agrees on the fields RC simulates with."""
+    from pvlib.iotools import read_epw as pvlib_read_epw
+
+    path = _write_valid_epw(tmp_path / "w.epw")
+    ours = read_epw(path, calendar_year=2021)
+    theirs, metadata = pvlib_read_epw(path, coerce_year=2021)
+    for our_name, their_name in [
+        ("dry_bulb", "temp_air"),
+        ("ghi", "ghi"),
+        ("dni", "dni"),
+        ("dhi", "dhi"),
+        ("wind_speed", "wind_speed"),
+    ]:
+        np.testing.assert_allclose(ours[our_name], theirs[their_name])
+    assert ours.attrs["location"]["latitude"] == metadata["latitude"]
+
+
+def test_importing_the_reader_skips_heavy_modules():
+    import subprocess
+    import sys
+
+    code = (
+        "import sys; from smhi2epw import read_epw, read_epw_header; "
+        "print(sorted(m for m in ('pvlib', 'requests') if m in sys.modules))"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, check=True
+    )
+    assert result.stdout.strip() == "[]"
