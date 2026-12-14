@@ -1,5 +1,14 @@
 # Unreleased
 
+`read_epw` is now the shared EPW reader for the EPSM packages (#25).
+`calendar_year=` indexes the rows by the hours of a chosen year and fails unless
+the file covers it exactly. `require=` fails on missing values in named fields;
+`ENERGYPLUS_REQUIRED_FIELDS` lists the ones EnergyPlus needs. The frame carries
+the parsed header and the SHA-256 of the bytes it read. `read_epw_header` parses
+location, ground temperatures and data periods without the hourly rows.
+`attrs["header"]` now holds the header lines exactly as written. Top-level names
+are imported on first use, so reading a file no longer loads pvlib or requests.
+
 - Automatic mode: solar outages longer than 3 hours go to the next source
   (STRÅNG for a measured-GHI outage, otherwise ERA5) instead of daily profiles.
   Their length is measured before fully dark hours are zeroed; previously night
