@@ -26,6 +26,13 @@ from .solar import interval_solar_geometry
 REQUIRED = list(C.METOBS_REQUIRED_PARAMETERS.values())
 SOLAR = ["ghi", "dni", "dirh", C.METOBS_RADIATION_COLUMN]
 MAX_SOLAR = 2000.0  # Broad hourly plausibility ceiling; not an extreme-weather filter.
+# Step changes larger than these at a source boundary raise a review warning.
+BOUNDARY_JUMP_LIMITS = {
+    "dry_bulb": 10.0,
+    "relative_humidity": 40.0,
+    "wind_speed": 15.0,
+    "pressure": 1000.0,
+}
 
 
 def warn(report: P.ProcessingReport, code: str, message: str, **details) -> None:
@@ -96,10 +103,14 @@ def _solar_inputs(
                 variable=column,
                 hours=int(positive_dark.sum()),
             )
+        # Measure outage length before darkness splits it: daytime pieces of
+        # an outage longer than the solar temporal limit are left for ERA5.
+        long_gap = G.long_missing_runs(series, C.SOLAR_TEMPORAL_MAX_GAP_HOURS)
         # Darkness establishes zero without a donor or an API request. The
         # interval check keeps real radiation near sunrise/sunset intact.
         series.loc[dark] = 0.0
-        frame[column] = _temporal(series, column, report)
+        filled = _temporal(series, column, report)
+        frame[column] = filled.mask(long_gap & ~dark)
     measured = frame[C.METOBS_RADIATION_COLUMN]
     ghi = measured.combine_first(frame["ghi"])
     chosen_original = (measured.notna() & raw_masks[C.METOBS_RADIATION_COLUMN]) | (
@@ -201,6 +212,7 @@ def prepare(
                 max_distance_km=max_distance_km,
                 max_stations=max_stations,
                 report=report,
+                max_gap_hours=C.DONOR_MAX_GAP_HOURS,
             )
         except IngestionError as exc:
             warn(
@@ -427,13 +439,7 @@ def summarize(
         or tags["ghi"].isin(["temporal", "reanalysis"]).any()
     ):
         report.weather_classification = "mixed_reconstructed"
-    limits = {
-        "dry_bulb": 10.0,
-        "relative_humidity": 40.0,
-        "wind_speed": 15.0,
-        "pressure": 1000.0,
-    }
-    for column, limit in limits.items():
+    for column, limit in BOUNDARY_JUMP_LIMITS.items():
         changed_source = tags[column].ne(tags[column].shift())
         jumps = frame[column].diff().abs()
         flagged = changed_source & (jumps > limit)

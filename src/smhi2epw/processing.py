@@ -197,7 +197,7 @@ def _profile_estimate(
     # Find the nearest complete same-hour reference within one week. Repeated
     # short outages can invalidate both immediately adjacent daily profiles.
     template = None
-    for day in range(1, 8):
+    for day in range(1, C.PROFILE_SEARCH_DAYS + 1):
         template_start = start - 24 * day if direction < 0 else end + 24 * (day - 1)
         template_end = template_start + 24
         if template_start < 0 or template_end > len(values):
