@@ -51,8 +51,10 @@ Retain the EPW receipt, model, engine version, error log, and SQLite database.
 Required CI and publication gate
 --------------------------------
 
-``.github/workflows/ci.yml`` runs on pull requests, main/master pushes, release
-tags, manual dispatches, and a weekly schedule. Release validation requires:
+Pull requests run one development job in ``.github/workflows/ci.yml``: static
+checks and the offline tests on Python 3.13. The full validation is in
+``.github/workflows/release.yml``, which runs on ``v*`` tags and on manual
+dispatch before a release. It requires:
 
 * the Python source/static matrix and minimum-dependency tests;
 * distribution building and metadata checks;
@@ -75,15 +77,15 @@ A broad warning suppression is not an acceptance rule. Weather-recovery
 warnings remain separately visible in the EPW receipt.
 
 The ``release-gate`` job requires every validation job to succeed; skipped or
-missing engine validation cannot pass it. On a ``v*`` tag, the same workflow then
+missing engine validation cannot pass it. On a ``v*`` tag, the release workflow then
 publishes the validated distributions to GitHub Releases and PyPI and deploys the
 built documentation site. The tag must match the wheel's version. Configure
 branch protection to require ``release-gate`` if passing validation must also be
-enforced before merging.
+enforced before a release.
 
 PyPI needs a one-time trusted-publisher entry for this repository before the
 first upload: project ``smhi2epw``, owner ``SB-Chalmers``, repository
-``smhi2epw``, workflow ``ci.yml``, and no GitHub environment. Add it from the
+``smhi2epw``, workflow ``release.yml``, and no GitHub environment. Add it from the
 PyPI project's Publishing settings using the
 `PyPI trusted-publisher guide <https://docs.pypi.org/trusted-publishers/>`_.
 This lets GitHub Actions publish with short-lived OIDC credentials instead of a
