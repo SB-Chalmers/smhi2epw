@@ -51,9 +51,15 @@ reported alongside simulation studies:
 * Many secondary EPW fields are unavailable from the selected source APIs and
   therefore use specification-defined missing tokens.
 
+* Results depend on the gap-recovery method version recorded in each receipt
+  (``recovery_method``); this release uses ``smhi2epw-gap-recovery`` version 1.
+  Report it with the package version. Rebuilding a file exactly needs the
+  original raw cache; see :doc:`reproducibility`.
+
 An AMY is most useful for calibrating a model against the same historical
 period. It is not a climate projection and should not be treated as a typical
-or design-extreme year.
+or design-extreme year. For a typical year built from several AMYs, see
+:doc:`typical_year` and its limits.
 
 Automatic recovery still reports errors for invalid configuration, unknown
 coordinates, unavailable data from all sources, incomplete future years,

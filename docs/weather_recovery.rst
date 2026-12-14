@@ -1,6 +1,32 @@
 Missing-weather recovery and audit trail
 ========================================
 
+This page describes ``smhi2epw-gap-recovery`` version 1, the gap-recovery
+method in this release. Every compiled file's receipt records the method's
+name, version and parameters under ``recovery_method``
+(:func:`smhi2epw.method.recovery_method`). The version changes only when a
+parameter or rule below changes, and a test pins the parameters so that cannot
+happen silently. To reproduce a file, see :doc:`reproducibility`.
+
+=================================== ==========================================
+Parameter                           Version 1
+=================================== ==========================================
+Default policy                      ``automatic``
+Interpolated gaps                   up to 3 hours
+Daily-profile gaps                  up to 48 hours, reference days within 7
+Donor search                        75 km, at most 3 stations, grades G and Y
+Donor assessment                    ±30 days; ≥168 training hours on 7 dates
+Offset correction kept if           held-out MAE improves by ≥10 %
+Donor MAE ceilings                  see the table below
+Reanalysis                          ERA5 via Open-Meteo, same year
+Solar plausibility                  0--2,000 W/m² per hour
+Solar decomposition                 pvlib Erbs-Driesse
+Low-sun guard                       cos(zenith) ≤ 0.087 (about 5°)
+Source-boundary warnings            10 °C, 40 % RH, 15 m/s, 1,000 Pa
+Pressure                            ``smhi_qff_inverse_v1``
+Earliest year                       1999
+=================================== ==========================================
+
 Policy and defaults
 -------------------
 

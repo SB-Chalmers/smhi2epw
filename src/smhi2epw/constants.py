@@ -95,6 +95,9 @@ COS_ZENITH_FLOOR = 0.087
 # reference day-profile method and are never synthesized beyond two days.
 SHORT_GAP_HOURS = 3
 MAX_GAP_HOURS = 48
+# Daily-profile filling looks for a complete reference day up to this many days
+# before and after a gap.
+PROFILE_SEARCH_DAYS = 7
 
 # --------------------------------------------------------------------------- #
 # EPW missing-value / default tokens (per EnergyPlus Auxiliary Programs spec)
