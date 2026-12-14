@@ -3,8 +3,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 smhi2epw contributors
 # License: See LICENSE at the project root.
-# Author: OpenAI Codex, implementing the requested smhi2epw feature.
-# Created/modified: 2026-10-21. Changelog: Add batch climate workflow.
 """Adapt JSON batch plans and existing-file morphing to the shell command."""
 
 from __future__ import annotations

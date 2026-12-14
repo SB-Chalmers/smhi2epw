@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [dev, main, 'codex/**']
+    branches: [dev, main]
     tags: ["v*"]
   pull_request:
   schedule:
@@ -298,3 +298,7 @@ jobs:
       - run: pytest -q -m network
       - name: Exercise the live getting-started notebook
         run: jupyter execute --timeout=900 examples/00_getting_started.ipynb
+  artefacts:
+    uses: SB-Chalmers/epsm_development/.github/workflows/artefact-check.yml@dev
+    with:
+      handbook-ref: dev
