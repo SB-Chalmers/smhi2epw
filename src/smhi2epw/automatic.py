@@ -26,6 +26,13 @@ from .solar import interval_solar_geometry
 REQUIRED = list(C.METOBS_REQUIRED_PARAMETERS.values())
 SOLAR = ["ghi", "dni", "dirh", C.METOBS_RADIATION_COLUMN]
 MAX_SOLAR = 2000.0  # Broad hourly plausibility ceiling; not an extreme-weather filter.
+# Step changes larger than these at a source boundary raise a review warning.
+BOUNDARY_JUMP_LIMITS = {
+    "dry_bulb": 10.0,
+    "relative_humidity": 40.0,
+    "wind_speed": 15.0,
+    "pressure": 1000.0,
+}
 
 
 def warn(report: P.ProcessingReport, code: str, message: str, **details) -> None:
@@ -432,13 +439,7 @@ def summarize(
         or tags["ghi"].isin(["temporal", "reanalysis"]).any()
     ):
         report.weather_classification = "mixed_reconstructed"
-    limits = {
-        "dry_bulb": 10.0,
-        "relative_humidity": 40.0,
-        "wind_speed": 15.0,
-        "pressure": 1000.0,
-    }
-    for column, limit in limits.items():
+    for column, limit in BOUNDARY_JUMP_LIMITS.items():
         changed_source = tags[column].ne(tags[column].shift())
         jumps = frame[column].diff().abs()
         flagged = changed_source & (jumps > limit)

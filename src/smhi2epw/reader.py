@@ -20,7 +20,7 @@ from calendar import isleap, monthrange
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Final
+from typing import IO, Final
 
 import numpy as np
 import pandas as pd
@@ -594,7 +594,7 @@ def _validate_read_frame(frame: pd.DataFrame) -> None:
 
 @logged_operation("weather.inspect")
 def read_epw(
-    path: str | os.PathLike[str],
+    path: str | os.PathLike[str] | IO[str],
     *,
     validate: bool = True,
     missing_as_nan: bool = True,
@@ -606,7 +606,10 @@ def read_epw(
     Parameters
     ----------
     path
-        Path to an EnergyPlus Weather file. Nothing is downloaded.
+        Path to an EnergyPlus Weather file, or an open text stream holding one.
+        A stream is read from its current position and left open, so a caller
+        that already captured the file's text can parse exactly those bytes.
+        Nothing is downloaded.
     validate
         If ``True``, require eight standard headers, 35 fields per row,
         8760 or 8784 ordered hourly data rows, possible integer calendar fields,
@@ -640,8 +643,9 @@ def read_epw(
         - ``"epw_header"``: the parsed :class:`EPWHeader`;
         - ``"header"``: the eight original header lines;
         - ``"location"``: the location fields as a ``dict``;
-        - ``"sha256"``: the SHA-256 digest of the exact bytes parsed;
-        - ``"source_path"``: the path as given.
+        - ``"sha256"``: the SHA-256 digest of the exact bytes parsed (for a
+          stream, of the UTF-8 encoding of the text read);
+        - ``"source_path"``: the path as given, or ``None`` for a stream.
 
     Raises
     ------
@@ -683,8 +687,19 @@ def read_epw(
     if unknown:
         raise ValueError(f"unknown EPW field names in require: {unknown}")
 
-    source = Path(path)
-    text, digest = _read_source(source)
+    if hasattr(path, "read"):
+        source = None
+        try:
+            text = path.read()
+        except (OSError, UnicodeError) as exc:
+            raise ValidationError(f"could not read EPW stream: {exc}") from exc
+        if not isinstance(text, str):
+            raise TypeError("read_epw needs a text stream, not a binary one")
+        text = text.removeprefix("\ufeff")
+        digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    else:
+        source = Path(path)
+        text, digest = _read_source(source)
     lines = text.splitlines()
     if len(lines) < 8:
         raise ValidationError("EPW file contains fewer than eight header lines")
@@ -693,7 +708,9 @@ def read_epw(
     try:
         data_rows = list(csv.reader(io.StringIO("\n".join(lines[8:]))))
     except csv.Error as exc:
-        raise ValidationError(f"could not read EPW file '{source}': {exc}") from exc
+        raise ValidationError(
+            f"could not read EPW {source or 'stream'}: {exc}"
+        ) from exc
     data_rows = [row for row in data_rows if row]
     for number, row in enumerate(data_rows, start=9):
         if len(row) != len(EPW_COLUMNS):
@@ -738,5 +755,5 @@ def read_epw(
     frame.attrs["header"] = epw_header.lines
     frame.attrs["location"] = asdict(epw_header.location)
     frame.attrs["sha256"] = digest
-    frame.attrs["source_path"] = str(source)
+    frame.attrs["source_path"] = None if source is None else str(source)
     return frame

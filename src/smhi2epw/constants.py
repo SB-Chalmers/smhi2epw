@@ -102,6 +102,9 @@ DONOR_MAX_GAP_HOURS = 48
 # Automatic mode: solar outages longer than this go to ERA5 rather than
 # daily profiles. Measured on the raw series, before night hours are zeroed.
 SOLAR_TEMPORAL_MAX_GAP_HOURS = 3
+# Daily-profile filling looks for a complete reference day up to this many days
+# before and after a gap.
+PROFILE_SEARCH_DAYS = 7
 
 # --------------------------------------------------------------------------- #
 # EPW missing-value / default tokens (per EnergyPlus Auxiliary Programs spec)

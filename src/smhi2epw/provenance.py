@@ -29,6 +29,8 @@ def write_provenance(config: Any, result: Any, client: Any) -> dict[str, Any]:
     """
     from importlib.metadata import PackageNotFoundError, version
 
+    from .method import recovery_method
+
     try:
         package_version = version("smhi2epw")
     except PackageNotFoundError:
@@ -43,6 +45,7 @@ def write_provenance(config: Any, result: Any, client: Any) -> dict[str, Any]:
         "accessed_at_utc": datetime.now(timezone.utc).isoformat(),
         "package_version": package_version,
         "pvlib_version": version("pvlib"),
+        "recovery_method": recovery_method(),
         "configuration": asdict(config),
         "result": asdict(result),
         "epw_sha256": hashlib.sha256(Path(result.output_path).read_bytes()).hexdigest(),

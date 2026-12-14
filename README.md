@@ -38,6 +38,14 @@ For Windows setup, see the [installation guide](docs/installation.rst).
 - [Methods and limitations](docs/limitations.rst)
 - [Project guide and development](docs/guide.md)
 
+## How to cite
+
+If you use smhi2epw in research, please cite the version you used. GitHub's
+"Cite this repository" button gives the reference from [CITATION.cff](CITATION.cff).
+
+Researchers outside the core team who want to contribute: see
+[Contributing as an outside researcher](https://github.com/SB-Chalmers/epsm_development/blob/main/docs/contributing-for-researchers.md).
+
 ## License
 
 [MIT](LICENSE). Weather sources retain their attribution and access requirements;

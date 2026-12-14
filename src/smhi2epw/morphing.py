@@ -3,8 +3,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 smhi2epw contributors
 # License: See LICENSE at the project root.
-# Author: OpenAI Codex, implementing the requested smhi2epw feature.
-# Created/modified: 2026-10-21. Changelog: Add batch climate workflow.
 """Morph existing weather with optional pyfwg and retain source provenance.
 
 This adapter stages FWG output, validates every requested EPW, and publishes

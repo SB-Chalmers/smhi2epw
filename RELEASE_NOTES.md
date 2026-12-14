@@ -8,6 +8,24 @@ the parsed header and the SHA-256 of the bytes it read. `read_epw_header` parses
 location, ground temperatures and data periods without the hourly rows.
 `attrs["header"]` now holds the header lines exactly as written. Top-level names
 are imported on first use, so reading a file no longer loads pvlib or requests.
+`read_epw` also accepts an open text stream, so a caller that already holds the
+file's text parses exactly those bytes; `attrs["source_path"]` is then `None` (#34).
+
+The gap-recovery method is frozen for this release as `smhi2epw-gap-recovery`
+version 1 (#24). Every receipt records its name, version and parameters under
+`recovery_method`, and a test pins the parameters. A new
+[reproducibility guide](docs/reproducibility.rst) explains how to rebuild a file
+byte for byte from the release and its raw cache, which the test suite checks.
+
+`compile_tmy` builds a typical year from ten or more actual years with the
+ISO 15927-4 method (#23): the most typical real month is picked for each
+calendar month and the joins are smoothed. `assess_tmy` compares any typical
+year with the record it should represent. See the
+[typical-year guide](docs/typical_year.rst).
+
+Each GitHub release now attaches `station-catalogue.json` and
+`tmy-references-swe.json`, built from the released wheel, for tools that read
+release files instead of running Python (#20).
 
 - Automatic mode: solar outages longer than 3 hours go to the next source
   (STRÅNG for a measured-GHI outage, otherwise ERA5) instead of daily profiles.
@@ -16,7 +34,9 @@ are imported on first use, so reading a file no longer loads pvlib or requests.
   repeating a nearby day, so ERA5 was never reached.
 - Automatic mode: general-weather outages longer than 48 hours skip assessed
   donors and go to ERA5. Strict mode keeps donors at any length.
-- Both limits are set in `constants.py`; see `docs/weather_recovery.rst`.
+- Both limits are set in `constants.py` and recorded in every receipt. They
+  raise the gap-recovery method to `smhi2epw-gap-recovery` version 2; see
+  `docs/weather_recovery.rst`.
 
 # Release 1.4.0 — station catalogue and TMY references
 

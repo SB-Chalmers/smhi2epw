@@ -12,6 +12,8 @@ Public API
 - :class:`EPWConfig`: compilation configuration.
 - :class:`StationMeta`: station metadata container.
 - :func:`list_stations` / :func:`usable_years`: SMHI station catalogue.
+- :func:`compile_tmy` / :func:`assess_tmy`: build a typical year from actual
+  years with ISO 15927-4, and compare it with the record.
 - :func:`tmy_references`: links to OneBuilding typical-year (TMYx) files.
 - :class:`Smhi2EpwError`: common expected-error boundary.
 
@@ -61,6 +63,10 @@ _EXPORTS = {
     "read_epw_header": ".reader",
     "TmyReference": ".tmy",
     "tmy_references": ".tmy",
+    "MonthSelection": ".typical_year",
+    "TmyResult": ".typical_year",
+    "assess_tmy": ".typical_year",
+    "compile_tmy": ".typical_year",
 }
 
 if TYPE_CHECKING:
@@ -86,6 +92,7 @@ if TYPE_CHECKING:
         read_epw_header,
     )
     from .tmy import TmyReference, tmy_references
+    from .typical_year import MonthSelection, TmyResult, assess_tmy, compile_tmy
 
 
 def __getattr__(name: str) -> object:
@@ -132,6 +139,10 @@ __all__ = [
     "CatalogueStation",
     "tmy_references",
     "TmyReference",
+    "compile_tmy",
+    "assess_tmy",
+    "TmyResult",
+    "MonthSelection",
     "EPW_COLUMNS",
     "__version__",
 ]
