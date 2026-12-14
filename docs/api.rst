@@ -23,6 +23,20 @@ Reader
 
 .. autodata:: smhi2epw.EPW_COLUMNS
 
+.. autodata:: smhi2epw.ENERGYPLUS_REQUIRED_FIELDS
+
+.. autofunction:: smhi2epw.read_epw_header
+
+.. autoclass:: smhi2epw.EPWHeader
+   :members:
+
+.. autoclass:: smhi2epw.EPWLocation
+
+.. autoclass:: smhi2epw.GroundTemperatures
+   :members:
+
+.. autoclass:: smhi2epw.DataPeriod
+
 Station catalogue and TMY references
 ------------------------------------
 

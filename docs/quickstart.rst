@@ -73,3 +73,31 @@ Read the result
 
 The frame preserves EPW month, day, and hour fields. Hour 1 describes the
 00:00--01:00 interval; hour 24 describes 23:00--24:00 in Local Standard Time.
+
+Read weather for a simulation
+-----------------------------
+
+``read_epw`` is the one EPW reader for the EPSM packages. Core, RC and the
+Database call it rather than parsing EPW files themselves. Two options cover
+what a simulation needs:
+
+.. code-block:: python
+
+   from smhi2epw import ENERGYPLUS_REQUIRED_FIELDS, read_epw, read_epw_header
+
+   weather = read_epw(
+       "stockholm_tmyx.epw",
+       calendar_year=2023,
+       require=ENERGYPLUS_REQUIRED_FIELDS,
+   )
+   weather.attrs["sha256"]  # digest of the exact bytes parsed
+
+   header = read_epw_header("stockholm_tmyx.epw")
+   header.location.latitude
+   header.ground_temperatures[0].monthly_c
+   header.declared_year  # None for a typical year
+
+``calendar_year`` indexes the rows by the start of each hour of that year and
+fails unless the file covers it exactly; a common-year file is never stretched
+onto a leap year. ``require`` fails on the first missing value in the named
+fields. ``read_epw_header`` reads only the eight header lines.
