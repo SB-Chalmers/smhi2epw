@@ -280,11 +280,33 @@ jobs:
               metadata = email.message_from_bytes(archive.read(names[0]))
           assert os.environ["GITHUB_REF_NAME"] == "v" + metadata["Version"], metadata["Version"]
           PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the station catalogue and TMY list from the released wheel
+        # EPSM Studio reads these JSON files from each release (#20).
+        run: |
+          python -m pip install dist/*.whl
+          mkdir release-data
+          smhi2epw stations --json --cache-dir "" --output release-data/station-catalogue.json
+          smhi2epw tmy --json --country SWE --cache-dir "" --output release-data/tmy-references-swe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          catalogue = json.loads(Path("release-data/station-catalogue.json").read_text())
+          assert catalogue["schema"] == "smhi2epw.station-catalogue", catalogue["schema"]
+          assert catalogue["stations"], "empty station catalogue"
+          assert all("amy_years" in station for station in catalogue["stations"])
+          tmy = json.loads(Path("release-data/tmy-references-swe.json").read_text())
+          assert tmy["schema"] == "smhi2epw.tmy-references", tmy["schema"]
+          assert tmy["references"], "empty TMY reference list"
+          print(len(catalogue["stations"]), "stations;", len(tmy["references"]), "TMY references")
+          PY
       - name: Create the GitHub release with the validated distributions
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+          gh release create "$GITHUB_REF_NAME" dist/* release-data/*.json --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
 
   network:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

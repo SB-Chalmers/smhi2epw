@@ -9,6 +9,10 @@ location, ground temperatures and data periods without the hourly rows.
 `attrs["header"]` now holds the header lines exactly as written. Top-level names
 are imported on first use, so reading a file no longer loads pvlib or requests.
 
+Each GitHub release now attaches `station-catalogue.json` and
+`tmy-references-swe.json`, built from the released wheel, for tools that read
+release files instead of running Python (#20).
+
 # Release 1.4.0 — station catalogue and TMY references
 
 `list_stations()` and `smhi2epw stations --json` describe available SMHI MetObs
