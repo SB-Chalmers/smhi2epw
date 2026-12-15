@@ -314,3 +314,14 @@ def test_cli_compile_through_library(tmp_path, monkeypatch, capsys):
     out.unlink()
     assert main(args) == 0
     assert builder.calls == 1
+
+
+def test_config_prints_as_one_short_line_with_a_next_step(tmp_path):
+    from smhi2epw import EPWConfig
+
+    deep = tmp_path.joinpath(*["a-long-directory-name"] * 12, "goteborg_2023.epw")
+    for config in (EPWConfig(2023, "x.epw", station_id=71420), EPWConfig(2023, deep)):
+        text = repr(config)
+        assert "\n" not in text and len(text) <= 160, text
+        assert text.endswith("; try compile_epw(config))"), text
+    assert "goteborg_2023.epw" in text

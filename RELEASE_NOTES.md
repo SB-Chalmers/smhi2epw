@@ -1,5 +1,10 @@
 # Unreleased
 
+## Printouts
+
+- `EPWConfig` prints as one short line with its year, output file and station, and names
+  the next step, `compile_epw(config)`. It used to print every field (#59).
+
 ## Documentation
 
 - [Weather for a study](docs/weather-for-a-study.md) is a researcher guide: actual or
