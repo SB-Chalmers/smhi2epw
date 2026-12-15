@@ -1,5 +1,27 @@
 # Unreleased
 
+## Renamed or removed
+
+The top level of `smhi2epw` is now a short list: `get_weather`, `compile_epw`,
+`compile_tmy`, `compile_amy_batch`, `morph_epw`, `read_epw`, `read_epw_header`,
+`list_stations`, `WeatherFile`, `WeatherLibrary`, `EPWConfig` and `Smhi2EpwError`. The
+other names are imported from their modules. The objects are the same; only the import
+line changes, and there are no deprecated aliases (#52).
+
+| Old name, as `smhi2epw.<name>` | Use instead |
+| --- | --- |
+| `BatchResult`, `plan_amy_batch`, `WeatherLocation` | `smhi2epw.batch.<name>` |
+| `CatalogueStation`, `StationCatalogue`, `usable_years` | `smhi2epw.catalogue.<name>` |
+| `DataGapError`, `IngestionError`, `ValidationError` | `smhi2epw.errors.<name>` |
+| `StationMeta` | `smhi2epw.ingestion.<name>` |
+| `LibraryMiss` | `smhi2epw.library.<name>` |
+| `MorphConfig`, `MorphingError`, `MorphResult` | `smhi2epw.morphing.<name>` |
+| `DataPeriod`, `ENERGYPLUS_REQUIRED_FIELDS`, `EPW_COLUMNS`, `EPWHeader`, `EPWLocation`, `GroundTemperatures` | `smhi2epw.reader.<name>` |
+| `tmy_references`, `TmyReference` | `smhi2epw.tmy.<name>` |
+| `assess_tmy`, `MonthSelection`, `TmyResult` | `smhi2epw.typical_year.<name>` |
+
+## Other changes
+
 The PyPI publish job in `release.yml` now runs in the GitHub environment `pypi`, like
 the other EPSM packages, so PyPI's trusted publisher can be limited to that
 environment and a reviewer can be required before publishing (#30).

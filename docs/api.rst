@@ -21,33 +21,33 @@ Reader
 
 .. autofunction:: smhi2epw.read_epw
 
-.. autodata:: smhi2epw.EPW_COLUMNS
+.. autodata:: smhi2epw.reader.EPW_COLUMNS
 
-.. autodata:: smhi2epw.ENERGYPLUS_REQUIRED_FIELDS
+.. autodata:: smhi2epw.reader.ENERGYPLUS_REQUIRED_FIELDS
 
 .. autofunction:: smhi2epw.read_epw_header
 
-.. autoclass:: smhi2epw.EPWHeader
+.. autoclass:: smhi2epw.reader.EPWHeader
    :members:
 
-.. autoclass:: smhi2epw.EPWLocation
+.. autoclass:: smhi2epw.reader.EPWLocation
 
-.. autoclass:: smhi2epw.GroundTemperatures
+.. autoclass:: smhi2epw.reader.GroundTemperatures
    :members:
 
-.. autoclass:: smhi2epw.DataPeriod
+.. autoclass:: smhi2epw.reader.DataPeriod
 
 Typical years
 -------------
 
 .. autofunction:: smhi2epw.compile_tmy
 
-.. autofunction:: smhi2epw.assess_tmy
+.. autofunction:: smhi2epw.typical_year.assess_tmy
 
-.. autoclass:: smhi2epw.TmyResult
+.. autoclass:: smhi2epw.typical_year.TmyResult
    :members:
 
-.. autoclass:: smhi2epw.MonthSelection
+.. autoclass:: smhi2epw.typical_year.MonthSelection
 
 Weather library
 ---------------
@@ -59,7 +59,7 @@ Weather library
 
 .. autoclass:: smhi2epw.WeatherFile
 
-.. autoexception:: smhi2epw.LibraryMiss
+.. autoexception:: smhi2epw.library.LibraryMiss
 
 .. autodata:: smhi2epw.library.RECIPES
    :no-value:
@@ -69,47 +69,47 @@ Station catalogue and TMY references
 
 .. autofunction:: smhi2epw.list_stations
 
-.. autofunction:: smhi2epw.usable_years
+.. autofunction:: smhi2epw.catalogue.usable_years
 
-.. autoclass:: smhi2epw.StationCatalogue
+.. autoclass:: smhi2epw.catalogue.StationCatalogue
    :members:
 
-.. autoclass:: smhi2epw.CatalogueStation
+.. autoclass:: smhi2epw.catalogue.CatalogueStation
    :members:
 
-.. autofunction:: smhi2epw.tmy_references
+.. autofunction:: smhi2epw.tmy.tmy_references
 
-.. autoclass:: smhi2epw.TmyReference
+.. autoclass:: smhi2epw.tmy.TmyReference
    :members:
 
 Weather batches and morphing
 ----------------------------
 
-.. autoclass:: smhi2epw.WeatherLocation
+.. autoclass:: smhi2epw.batch.WeatherLocation
    :members:
 
-.. autofunction:: smhi2epw.plan_amy_batch
+.. autofunction:: smhi2epw.batch.plan_amy_batch
 
 .. autofunction:: smhi2epw.compile_amy_batch
 
-.. autoclass:: smhi2epw.BatchResult
+.. autoclass:: smhi2epw.batch.BatchResult
    :members:
 
-.. autoclass:: smhi2epw.MorphConfig
+.. autoclass:: smhi2epw.morphing.MorphConfig
    :members:
 
 .. autofunction:: smhi2epw.morph_epw
 
-.. autoclass:: smhi2epw.MorphResult
+.. autoclass:: smhi2epw.morphing.MorphResult
    :members:
 
-.. autoclass:: smhi2epw.MorphingError
+.. autoclass:: smhi2epw.morphing.MorphingError
    :show-inheritance:
 
 Station and diagnostics
 -----------------------
 
-.. autoclass:: smhi2epw.StationMeta
+.. autoclass:: smhi2epw.ingestion.StationMeta
    :members:
 
 .. autoclass:: smhi2epw.processing.ProcessingReport
@@ -121,11 +121,11 @@ Exceptions
 .. autoclass:: smhi2epw.Smhi2EpwError
    :show-inheritance:
 
-.. autoclass:: smhi2epw.IngestionError
+.. autoclass:: smhi2epw.errors.IngestionError
    :show-inheritance:
 
-.. autoclass:: smhi2epw.DataGapError
+.. autoclass:: smhi2epw.errors.DataGapError
    :show-inheritance:
 
-.. autoclass:: smhi2epw.ValidationError
+.. autoclass:: smhi2epw.errors.ValidationError
    :show-inheritance:

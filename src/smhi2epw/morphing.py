@@ -76,7 +76,7 @@ class MorphConfig:
     --------
     Construct and inspect selections without accessing a JAR or Java:
 
-    >>> from smhi2epw import MorphConfig
+    >>> from smhi2epw.morphing import MorphConfig
     >>> config = MorphConfig("FutureWeatherGenerator_v4.0.2.jar",
     ...                      scenarios=("ssp245",), periods=(2050,))
     >>> config.summary()["scenarios"]
@@ -118,7 +118,7 @@ class MorphResult:
 
     Examples
     --------
-    >>> from smhi2epw import MorphResult
+    >>> from smhi2epw.morphing import MorphResult
     >>> result = MorphResult("base.epw", "future.epw", "ssp245", 2050,
     ...                      "future.epw.json")
     >>> result.summary()["period"]
@@ -292,7 +292,8 @@ def morph_epw(
     --------
     After providing a real baseline, Java and global FWG JAR::
 
-        from smhi2epw import MorphConfig, morph_epw
+        from smhi2epw import morph_epw
+        from smhi2epw.morphing import MorphConfig
         outputs = morph_epw(
             "baseline.epw", "future",
             MorphConfig("FutureWeatherGenerator_v4.0.2.jar",

@@ -6,14 +6,15 @@ from pathlib import Path
 
 import pytest
 
-from smhi2epw import cli, list_stations, tmy_references, usable_years
+from smhi2epw import cli, list_stations
 from smhi2epw import constants as C
-from smhi2epw.catalogue import CATALOGUE_SCHEMA, CATALOGUE_VERSION
+from smhi2epw.catalogue import CATALOGUE_SCHEMA, CATALOGUE_VERSION, usable_years
 from smhi2epw.errors import IngestionError, ValidationError
 from smhi2epw.tmy import (
     ONEBUILDING_EUROPE_INDEX,
     SNAPSHOT_SOURCE,
     parse_onebuilding_kml,
+    tmy_references,
 )
 
 FIXTURE = Path(__file__).parent / "fixtures" / "metobs_station_lists.json"

@@ -9,12 +9,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from smhi2epw import EPW_COLUMNS, assess_tmy, compile_tmy, read_epw, read_epw_header
+from smhi2epw import compile_tmy, read_epw, read_epw_header
 from smhi2epw.errors import ValidationError
 from smhi2epw.export import build_header, expected_rows, write_epw
+from smhi2epw.reader import EPW_COLUMNS
 from smhi2epw.typical_year import (
     SMOOTHED_FIELDS,
     SMOOTHING_HOURS,
+    assess_tmy,
     finkelstein_schafer,
 )
 

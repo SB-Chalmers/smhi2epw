@@ -153,7 +153,9 @@ Python workflow
 
 .. code-block:: python
 
-   from smhi2epw import WeatherLocation, MorphConfig, compile_amy_batch
+   from smhi2epw import compile_amy_batch
+   from smhi2epw.batch import WeatherLocation
+   from smhi2epw.morphing import MorphConfig
 
    result = compile_amy_batch(
        locations=[
@@ -193,7 +195,8 @@ Morph an existing AMY or TMY independently:
 
 .. code-block:: python
 
-   from smhi2epw import MorphConfig, morph_epw
+   from smhi2epw import morph_epw
+   from smhi2epw.morphing import MorphConfig
 
    files = morph_epw(
        "gothenburg_2023.epw", "future-weather",

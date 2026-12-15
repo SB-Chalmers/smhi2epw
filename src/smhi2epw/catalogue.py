@@ -16,7 +16,8 @@ answers "could this year be compiled" rather than "is this year complete".
 
 Examples
 --------
->>> from smhi2epw import list_stations, usable_years  # doctest: +SKIP
+>>> from smhi2epw import list_stations
+>>> from smhi2epw.catalogue import usable_years# doctest: +SKIP
 >>> from smhi2epw.ingestion import CachedClient  # doctest: +SKIP
 >>> catalogue = list_stations(CachedClient(cache_dir=".smhi_cache"))  # doctest: +SKIP
 >>> usable_years(catalogue.get(71420))  # doctest: +SKIP

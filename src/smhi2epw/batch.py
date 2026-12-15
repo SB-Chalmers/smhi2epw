@@ -52,7 +52,7 @@ class WeatherLocation:
 
     Examples
     --------
-    >>> from smhi2epw import WeatherLocation
+    >>> from smhi2epw.batch import WeatherLocation
     >>> location = WeatherLocation("gothenburg", station_id=71420)
     >>> location.summary()["station_id"]
     71420
@@ -96,7 +96,7 @@ class BatchResult:
 
     Examples
     --------
-    >>> from smhi2epw import BatchResult
+    >>> from smhi2epw.batch import BatchResult
     >>> result = BatchResult([], [], "weather/manifest.json")
     >>> result.summary()["future_count"]
     0
@@ -165,7 +165,7 @@ def plan_amy_batch(
 
     Examples
     --------
-    >>> from smhi2epw import WeatherLocation, plan_amy_batch
+    >>> from smhi2epw.batch import WeatherLocation, plan_amy_batch
     >>> jobs = plan_amy_batch([WeatherLocation("gbg", station_id=71420)],
     ...                       [2022, 2023], "weather")
     >>> [job.year for job in jobs]
@@ -301,7 +301,8 @@ def compile_amy_batch(
     --------
     This live example needs provider access and a new output directory::
 
-        from smhi2epw import WeatherLocation, compile_amy_batch
+        from smhi2epw import compile_amy_batch
+        from smhi2epw.batch import WeatherLocation
         result = compile_amy_batch(
             [WeatherLocation("gbg", station_id=71420)], [2022, 2023], "weather"
         )
