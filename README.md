@@ -32,6 +32,7 @@ For Windows setup, see the [installation guide](docs/installation.rst).
 
 ## Documentation
 
+- [Weather for a study](docs/weather-for-a-study.md): a researcher's guide
 - [Quick start and Python API](docs/quickstart.rst)
 - [Command-line options](docs/cli.rst)
 - [Notebook examples](examples/README.md)
