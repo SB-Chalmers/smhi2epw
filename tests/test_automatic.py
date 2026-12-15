@@ -120,7 +120,7 @@ def test_default_preserves_requested_heatwave_with_reanalysis(primary, tmp_path)
     original = primary.dry_bulb.copy()
     client = ArchiveClient()
     result = compiler.compile_epw(_config(tmp_path), client=client)
-    weather = read_epw(result.output_path)
+    weather = read_epw(result.path)
     assert result.rows == 8784
     assert result.report.reanalysis_filled_hours["dry_bulb"] == 72
     assert result.report.weather_classification == "mixed_reconstructed"
@@ -134,6 +134,12 @@ def test_default_preserves_requested_heatwave_with_reanalysis(primary, tmp_path)
     assert original.dropna().eq(12).all()
     saved = json.loads((tmp_path / "weather.epw.json").read_text())
     assert saved["configuration"]["weather_policy"] == "automatic"
+    # The receipt keeps its schema-1 keys although the Python fields are path and workers.
+    assert saved["configuration"]["output_path"] == saved["result"]["output_path"]
+    assert saved["configuration"]["max_workers"] == 8
+    assert not {"path", "workers"} & (
+        saved["configuration"].keys() | saved["result"].keys()
+    )
     assert saved["result"]["report"]["reanalysis_metadata"]["model"] == "ERA5"
     assert not saved["raw_response_receipts_complete"]
     assert "Open-Meteo" in (tmp_path / "weather.epw").read_text().splitlines()[6]
@@ -198,7 +204,7 @@ def test_automatic_medium_gap_uses_assessed_donor_before_profiles(
     assert result.report.source_fractions["dry_bulb"]["donor"] == pytest.approx(
         48 / 8784
     )
-    assert read_epw(result.output_path).dry_bulb.eq(23).sum() == 48
+    assert read_epw(result.path).dry_bulb.eq(23).sum() == 48
 
 
 def test_automatic_gap_over_48_hours_skips_donor_for_reanalysis(
@@ -237,8 +243,8 @@ def test_era5_clouds_do_not_change_unmasked_epw_hours(primary, tmp_path):
     missing = (primary.index >= "2020-07-20") & (primary.index < "2020-07-23")
     primary.loc[missing, "dry_bulb"] = np.nan
     candidate = compiler.compile_epw(_config(candidate_dir), client=ArchiveClient())
-    baseline_rows = Path(baseline.output_path).read_text().splitlines()[8:]
-    candidate_rows = Path(candidate.output_path).read_text().splitlines()[8:]
+    baseline_rows = Path(baseline.path).read_text().splitlines()[8:]
+    candidate_rows = Path(candidate.path).read_text().splitlines()[8:]
     changed = export.shift_to_lst(
         pd.DataFrame({"mask": missing}, index=primary.index), 2020, 1
     )["mask"]
@@ -264,7 +270,7 @@ def test_reanalysis_only_year_without_station(
         radiation_station_auto=False,
     )
     result = compiler.compile_epw(config, client=ArchiveClient())
-    weather = read_epw(result.output_path)
+    weather = read_epw(result.path)
     assert result.rows == rows
     assert result.station is None
     assert result.coordinate_distance_km is None
@@ -282,7 +288,7 @@ def test_invalid_primary_samples_recovered_and_counted(primary, tmp_path):
     result = compiler.compile_epw(_config(tmp_path), client=ArchiveClient())
     assert result.report.invalid_observation_hours["wind_speed"] == 50
     assert result.report.reanalysis_filled_hours["wind_speed"] == 50
-    assert read_epw(result.output_path).wind_speed.eq(3).all()
+    assert read_epw(result.path).wind_speed.eq(3).all()
 
 
 def test_failed_reanalysis_preserves_existing_output(primary, tmp_path):
@@ -307,7 +313,7 @@ def test_provenance_failure_returns_valid_epw_warning(primary, tmp_path, monkeyp
 
     monkeypatch.setattr(provenance, "write_provenance", fail)
     result = compiler.compile_epw(_config(tmp_path), client=ArchiveClient())
-    assert len(read_epw(result.output_path)) == 8784
+    assert len(read_epw(result.path)) == 8784
     assert result.report.warnings[-1]["code"] == "provenance_write_failed"
 
 

@@ -57,7 +57,7 @@ def test_unusable_metadata_falls_back_with_coordinates_and_warns(tmp_path, metad
     result = compile_epw(config, client=client)
 
     assert result.station is None
-    assert len(read_epw(result.output_path)) == 8784
+    assert len(read_epw(result.path)) == 8784
     assert result.report.weather_classification == "reanalysis_only"
     assert "station_unavailable" in {
         warning["code"] for warning in result.report.warnings
@@ -66,7 +66,7 @@ def test_unusable_metadata_falls_back_with_coordinates_and_warns(tmp_path, metad
 
     strict_client = MetadataClient(copy.deepcopy(metadata))
     config.weather_policy = "strict"
-    config.output_path = str(tmp_path / "strict.epw")
+    config.path = str(tmp_path / "strict.epw")
     with pytest.raises(IngestionError):
         compile_epw(config, client=strict_client)
     assert len(strict_client.urls) == 1

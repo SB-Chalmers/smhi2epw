@@ -109,7 +109,7 @@ class MorphResult:
 
     Attributes
     ----------
-    source_path, output_path, provenance_path : str
+    source_path, path, provenance_path : str
         Baseline EPW, future EPW and JSON receipt paths, respectively.
     scenario : str
         Selected SSP or RCP identifier.
@@ -126,7 +126,7 @@ class MorphResult:
     """
 
     source_path: str
-    output_path: str
+    path: str
     scenario: str
     period: int
     provenance_path: str
@@ -135,7 +135,7 @@ class MorphResult:
         """Show the scenario and period with a shortened output reference."""
         return (
             f"MorphResult(scenario={reprlib.repr(self.scenario)}, period={reprlib.repr(self.period)}, "
-            f"output={reprlib.repr(self.output_path)}). Next: read_epw(result.output_path)"
+            f"output={reprlib.repr(self.path)}). Next: read_epw(result.path)"
         )
 
     def __str__(self) -> str:
@@ -244,7 +244,7 @@ def _runtime(config: MorphConfig) -> ModuleType:
 
 @operation("weather.morph")
 def morph_epw(
-    source_path: str | Path, output_dir: str | Path, config: MorphConfig
+    source_path: str | Path, directory: str | Path, config: MorphConfig
 ) -> list[MorphResult]:
     """Morph one AMY or TMY into selected future climate scenarios.
 
@@ -262,7 +262,7 @@ def morph_epw(
     ----------
     source_path : str or Path
         Existing complete-year EPW; never changed. Relative to the working directory.
-    output_dir : str or Path
+    directory : str or Path
         Explicit destination, created when needed.
     config : MorphConfig
         Family, executable, ensemble and selection settings.
@@ -305,7 +305,7 @@ def morph_epw(
     from . import __version__
 
     source = Path(source_path).resolve()
-    destination = Path(output_dir).resolve()
+    destination = Path(directory).resolve()
     frame = read_epw(source)
     targets = [
         (s, p, destination / f"{source.stem}_{s}_{p}.epw")

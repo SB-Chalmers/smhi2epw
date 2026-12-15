@@ -125,11 +125,11 @@ def test_offline_mode_reads_only(library):
 
 def test_local_mode_writes_to_a_folder(tmp_path):
     builder = FakeBuilder()
-    entry = get_weather(GBG, 2021, mode="local", output_dir=tmp_path, _builder=builder)
+    entry = get_weather(GBG, 2021, mode="local", directory=tmp_path, _builder=builder)
     assert entry.path == tmp_path / "gbg_2021.epw"
     assert builder.cache_dirs == [None]
     with pytest.raises(ValidationError, match="exists"):
-        get_weather(GBG, 2021, mode="local", output_dir=tmp_path, _builder=builder)
+        get_weather(GBG, 2021, mode="local", directory=tmp_path, _builder=builder)
 
 
 def test_concurrent_requests_build_once(library):

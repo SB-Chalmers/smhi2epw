@@ -11,7 +11,7 @@ output path:
    result = compile_epw(
        EPWConfig(
            year=2023,
-           output_path="gothenburg_2023.epw",
+           path="gothenburg_2023.epw",
            station_id=71420,
            city="Gothenburg",
        )
@@ -40,7 +40,7 @@ known station:
 
    config = EPWConfig(
        year=2023,
-       output_path="city_centre.epw",
+       path="city_centre.epw",
        station_id=71420,
        city="Gothenburg",
        latitude=57.7089,

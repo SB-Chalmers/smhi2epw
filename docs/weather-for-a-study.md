@@ -32,7 +32,7 @@ from smhi2epw import EPWConfig, compile_epw
 result = compile_epw(
     EPWConfig(
         year=2021,
-        output_path="gothenburg_2021.epw",
+        path="gothenburg_2021.epw",
         station_id=71420,
         city="Gothenburg",
         latitude=57.7089,
@@ -137,7 +137,7 @@ years = [f"gothenburg_{year}.epw" for year in range(2010, 2021)]
 tmy = compile_tmy(years, "gothenburg_tmy.epw")
 print(tmy.selection_table()["year"].head(3))  # chosen year, by month
 
-report = assess_tmy(tmy.output_path, years)
+report = assess_tmy(tmy.path, years)
 temperature = report[report["parameter"] == "dry_bulb"]
 print(round(temperature["bias"].abs().mean(), 2), "K mean monthly bias")
 ```

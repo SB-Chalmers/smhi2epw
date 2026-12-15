@@ -297,7 +297,7 @@ class ReplaySession:
 
 
 def compile_weather(
-    output_dir,
+    directory,
     year=2023,
     scenario="primary",
     latitude=57.7,
@@ -306,24 +306,24 @@ def compile_weather(
     log_context=None,
 ) -> CompileResult:
     """Compile weather.epw and its real receipt via an offline provider session."""
-    output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
     session = ReplaySession(year, scenario, latitude, longitude)
     client = CachedClient(
-        cache_dir=str(output_dir / f"raw-cache-{year}-{scenario}"),
+        cache_dir=str(directory / f"raw-cache-{year}-{scenario}"),
         session=session,
         max_retries=0,
     )
     result = compile_epw(
         EPWConfig(
             year=year,
-            output_path=str(output_dir / "weather.epw"),
+            path=str(directory / "weather.epw"),
             latitude=latitude,
             longitude=longitude,
             city="Deterministic engineering fixture",
             weather_policy="automatic",
             target_elevation_m=ELEVATION_M,
-            max_workers=2,
+            workers=2,
         ),
         client=client,
         log_context=log_context,

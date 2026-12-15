@@ -15,11 +15,11 @@ the typical year keeps realistic day-to-day weather.
    paths = []
    for year in range(2010, 2024):
        config = EPWConfig(year, f"goteborg_{year}.epw", station_id=71420)
-       paths.append(compile_epw(config).output_path)
+       paths.append(compile_epw(config).path)
 
    result = compile_tmy(paths, "goteborg_tmy.epw")
    print(result.selection_table())
-   report = assess_tmy(result.output_path, paths)
+   report = assess_tmy(result.path, paths)
 
 Method
 ------

@@ -16,7 +16,7 @@ from smhi2epw.provenance import write_provenance
 
 @dataclass
 class _ReceiptResult:
-    output_path: str
+    path: str
     rows: int = 8760
 
 
@@ -49,7 +49,7 @@ def test_optional_provenance_with_custom_client_is_honest(tmp_path):
     receipt = tmp_path / "weather.json"
     cfg = EPWConfig(
         year=YEAR,
-        output_path=str(output),
+        path=str(output),
         station_id=STATION_ID,
         provenance_path=str(receipt),
     )
@@ -169,7 +169,7 @@ def test_compilations_reusing_client_record_their_own_repeated_requests(tmp_path
         receipt = tmp_path / f"{label}.json"
         config = EPWConfig(
             year=YEAR,
-            output_path=str(output),
+            path=str(output),
             station_id=STATION_ID,
             provenance_path=str(receipt),
             weather_policy="strict",

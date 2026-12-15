@@ -44,7 +44,7 @@ class EPWConfig:
     ----------
     year
         Completed calendar year to compile, from 1999 onward.
-    output_path
+    path
         Destination EPW path. Its parent directory must already exist.
     station_id
         Explicit SMHI MetObs station identifier. If omitted, ``latitude`` and
@@ -58,7 +58,7 @@ class EPWConfig:
         intentionally ignored. Nordic locations normally use ``1.0``.
     cache_dir
         Directory for raw API responses, or ``None`` to disable caching.
-    max_workers
+    workers
         Positive number of concurrent parameter requests.
     latitude, longitude
         Optional requested coordinates in decimal degrees. When supplied,
@@ -82,7 +82,7 @@ class EPWConfig:
 
     provenance_path
         Separate JSON receipt with source, response and output hashes.
-        Automatic policy defaults to ``output_path + ".json"``.
+        Automatic policy defaults to ``path + ".json"``.
     metobs_gap_fallback
         Enable assessed nearby donors in strict policy; default False.
         Automatic policy always evaluates donors before reanalysis.
@@ -101,7 +101,7 @@ class EPWConfig:
 
         config = EPWConfig(
             year=2023,
-            output_path="gothenburg_2023.epw",
+            path="gothenburg_2023.epw",
             station_id=71420,
             city="Gothenburg",
             latitude=57.7156,
@@ -115,14 +115,14 @@ class EPWConfig:
     """
 
     year: int
-    output_path: str
+    path: str
     station_id: Optional[int] = None
     city: str = "Unknown"
     region: str = "SE"
     country: str = "SWE"
     utc_offset: float = 1.0  # Local Standard Time offset (DST ignored).
     cache_dir: Optional[str] = ".smhi_cache"
-    max_workers: int = 8
+    workers: int = 8
     # Optional explicit coordinates; used to resolve the nearest station when
     # no station id is given, and as the STRÅNG solar query point.
     latitude: Optional[float] = None
@@ -143,11 +143,11 @@ class EPWConfig:
 
     def __repr__(self) -> str:
         """Return one short line that names the next step."""
-        path = str(self.output_path)
+        path = str(self.path)
         if len(path) > 60:
             path = "…" + path[-59:]
         return (
-            f"EPWConfig(year={self.year}, output_path={path!r}, "
+            f"EPWConfig(year={self.year}, path={path!r}, "
             f"station_id={self.station_id}; try compile_epw(config))"
         )
 
@@ -158,7 +158,7 @@ class CompileResult:
 
     Attributes
     ----------
-    output_path
+    path
         Path of the validated EPW file.
     rows
         Number of hourly rows written: 8760 or 8784.
@@ -185,7 +185,7 @@ class CompileResult:
         print(result.rows, result.report.solar_source)  # doctest: +SKIP
     """
 
-    output_path: str
+    path: str
     rows: int
     station: Optional[StationMeta]
     interpolated_fraction: float
@@ -202,9 +202,9 @@ class CompileResult:
         """Summarise the file, station and filled share, and suggest the next step."""
         station = self.station.station_id if self.station is not None else "reanalysis"
         return (
-            f"CompileResult({reprlib.repr(Path(self.output_path).name)}, {self.rows} rows, "
+            f"CompileResult({reprlib.repr(Path(self.path).name)}, {self.rows} rows, "
             f"station {station}, {self.interpolated_fraction:.1%} filled). "
-            "Next: read_epw(result.output_path) or result.report"
+            "Next: read_epw(result.path) or result.report"
         )
 
 
@@ -268,11 +268,11 @@ def _validate_config(config: EPWConfig) -> None:
         ):
             raise IngestionError(f"{label} must be a positive integer")
     if (
-        isinstance(config.max_workers, bool)
-        or not isinstance(config.max_workers, int)
-        or config.max_workers <= 0
+        isinstance(config.workers, bool)
+        or not isinstance(config.workers, int)
+        or config.workers <= 0
     ):
-        raise IngestionError("max_workers must be a positive integer")
+        raise IngestionError("workers must be a positive integer")
     for label, value in (
         ("cache_ttl", config.cache_ttl),
         (
@@ -363,7 +363,7 @@ def compile_epw(
     Automatic policy evaluates bounded temporal filling and nearby donors,
     then uses same-year ERA5 for remaining gaps. Surface pressure from ERA5
     bypasses SMHI's QFF conversion. The automatic result includes structured
-    warnings and defaults to a separate ``output_path + ".json"`` receipt.
+    warnings and defaults to a separate ``path + ".json"`` receipt.
 
     The output is replaced atomically only after all 35 fields and all
     8760/8784 rows pass validation. A receipt filesystem/serialization failure
@@ -386,11 +386,11 @@ def compile_epw(
 
     is_automatic = config.weather_policy == "automatic"
     if is_automatic and config.provenance_path is None:
-        config = replace(config, provenance_path=str(config.output_path) + ".json")
-    if not Path(config.output_path).parent.is_dir():
+        config = replace(config, provenance_path=str(config.path) + ".json")
+    if not Path(config.path).parent.is_dir():
         raise ValidationError("EPW output parent directory must exist")
     if config.provenance_path is not None:
-        if Path(config.provenance_path).resolve() == Path(config.output_path).resolve():
+        if Path(config.provenance_path).resolve() == Path(config.path).resolve():
             raise IngestionError("Provenance path must differ from EPW output")
         if not Path(config.provenance_path).parent.is_dir():
             raise IngestionError("Provenance parent directory must exist")
@@ -500,7 +500,7 @@ def compile_epw(
             meta,
             config.year,
             client,
-            max_workers=config.max_workers,
+            workers=config.workers,
             utc_offset=config.utc_offset,
             radiation_station_id=rad_station_id,
             solar_latitude=request_lat,
@@ -617,11 +617,11 @@ def compile_epw(
             header[6] = (
                 "COMMENTS 2,ERA5 / Copernicus Climate Change Service via Open-Meteo (CC BY 4.0). Reanalysis estimates; not station observations."
             )
-    rows = export.write_epw(config.output_path, header, lst_frame, config.year)
+    rows = export.write_epw(config.path, header, lst_frame, config.year)
     log.info(
         "wrote %d rows -> %s (validated)",
         rows,
-        config.output_path,
+        config.path,
         extra={"epsm_event": "weather.epw.written"},
     )
 
@@ -636,7 +636,7 @@ def compile_epw(
     )
 
     result = CompileResult(
-        output_path=config.output_path,
+        path=config.path,
         rows=rows,
         station=meta,
         interpolated_fraction=report.total_interpolated_fraction,

@@ -14,6 +14,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+# Receipt schema 1 keeps the keys it has always written, whatever the Python fields are called.
+_RECEIPT_KEYS = {"path": "output_path", "workers": "max_workers"}
+
+
+def _receipt_fields(record: Any) -> dict[str, Any]:
+    """Return a dataclass as a dictionary under the receipt's stable keys."""
+    return {_RECEIPT_KEYS.get(key, key): value for key, value in asdict(record).items()}
+
 
 def write_provenance(config: Any, result: Any, client: Any) -> dict[str, Any]:
     """Atomically save configuration, used payload fingerprints and EPW quality.
@@ -46,9 +54,9 @@ def write_provenance(config: Any, result: Any, client: Any) -> dict[str, Any]:
         "package_version": package_version,
         "pvlib_version": version("pvlib"),
         "recovery_method": recovery_method(),
-        "configuration": asdict(config),
-        "result": asdict(result),
-        "epw_sha256": hashlib.sha256(Path(result.output_path).read_bytes()).hexdigest(),
+        "configuration": _receipt_fields(config),
+        "result": _receipt_fields(result),
+        "epw_sha256": hashlib.sha256(Path(result.path).read_bytes()).hexdigest(),
         "raw_response_receipts_complete": receipts_complete,
         "raw_response_receipts_incomplete_reason": (
             None if receipts_complete else "client lacks compilation-scoped recording"

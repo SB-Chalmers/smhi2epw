@@ -771,7 +771,7 @@ def _build(
     fields["city"] = location.city or location.name
     config = EPWConfig(
         year=year,
-        output_path=str(output),
+        path=str(output),
         provenance_path=str(output) + ".json",
         cache_dir=None if cache_dir is None else str(cache_dir),
         **fields,
@@ -791,7 +791,7 @@ def get_weather(
     *,
     mode: str = "library",
     library: WeatherLibrary | str | os.PathLike[str] | None = None,
-    output_dir: str | os.PathLike[str] | None = None,
+    directory: str | os.PathLike[str] | None = None,
     lock_timeout_s: float = 3600.0,
     _builder: Builder | None = None,
 ) -> WeatherFile:
@@ -808,12 +808,12 @@ def get_weather(
     mode
         ``"library"`` (default): look the request up and, on a miss, build it
         with the library's shared raw cache, publish it and return it.
-        ``"local"``: build into ``output_dir`` only, as :func:`compile_epw`
+        ``"local"``: build into ``directory`` only, as :func:`compile_epw`
         does. ``"offline"``: look up only and raise :class:`LibraryMiss` on a
         miss; nothing is downloaded.
     library
         The library, or its folder, for ``"library"`` and ``"offline"`` modes.
-    output_dir
+    directory
         Folder for ``"local"`` mode. It must exist; an existing file is not
         replaced.
     lock_timeout_s
@@ -842,9 +842,9 @@ def get_weather(
     loc = location_key(location)
     _builder = _builder or _build
     if mode == "local":
-        if output_dir is None or not Path(output_dir).is_dir():
-            raise ValidationError("local mode needs an existing output_dir")
-        output = Path(output_dir) / f"{location.name}_{year}.epw"
+        if directory is None or not Path(directory).is_dir():
+            raise ValidationError("local mode needs an existing directory")
+        output = Path(directory) / f"{location.name}_{year}.epw"
         if output.exists():
             raise ValidationError(f"'{output}' exists; remove it or use library mode")
         _builder(location, year, plan, output, None)

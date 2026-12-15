@@ -30,7 +30,7 @@ def test_compile_gothenburg_live(
     config = EPWConfig(
         station_id=station_id,
         year=year,
-        output_path=str(out),
+        path=str(out),
         city="Gothenburg",
         latitude=57.7156,
         longitude=11.9924,

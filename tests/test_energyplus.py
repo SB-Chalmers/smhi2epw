@@ -43,10 +43,10 @@ def test_compiled_weather_runs_in_energyplus(
     tmp_path, year, scenario, latitude, longitude
 ):
     result = compile_weather(tmp_path / "weather", year, scenario, latitude, longitude)
-    simulation = run_energyplus(result.output_path, tmp_path / "simulation")
+    simulation = run_energyplus(result.path, tmp_path / "simulation")
     hourly = simulation["hourly"]
     summary = simulation["summary"]
-    weather = _read_hourly_weather(result.output_path)
+    weather = _read_hourly_weather(result.path)
     assert summary["hours"] == result.rows
     assert summary["warning_count"] == 0
     assert all(
@@ -84,11 +84,11 @@ def test_compiled_weather_runs_in_energyplus(
     if notebook_path and (year, scenario, latitude) == (2023, "primary", 57.7):
         path = Path(notebook_path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(result.output_path, path)
-        shutil.copyfile(result.output_path + ".json", str(path) + ".json")
+        shutil.copyfile(result.path, path)
+        shutil.copyfile(result.path + ".json", str(path) + ".json")
 
     if latitude == 65:
-        _check_low_sun_response(tmp_path, result.output_path, simulation)
+        _check_low_sun_response(tmp_path, result.path, simulation)
 
 
 def _read_hourly_weather(path):

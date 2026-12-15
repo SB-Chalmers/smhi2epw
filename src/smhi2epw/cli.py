@@ -203,13 +203,13 @@ def main(argv=None) -> int:
             gap_fallback_max_stations=args.gap_fallback_max_stations,
             year=args.year,
             provenance_path=args.provenance,
-            output_path=args.output,
+            path=args.output,
             city=args.city,
             region=args.region,
             country=args.country,
             utc_offset=args.utc_offset,
             cache_dir=args.cache_dir or None,
-            max_workers=args.max_workers,
+            workers=args.max_workers,
             latitude=args.latitude,
             longitude=args.longitude,
             target_elevation_m=args.target_elevation_m,
@@ -226,7 +226,7 @@ def main(argv=None) -> int:
             print(f"error: {exc}", file=sys.stderr)
             return 1
         print(
-            f"OK: {result.rows} rows -> {result.output_path} "
+            f"OK: {result.rows} rows -> {result.path} "
             f"({result.interpolated_fraction * 100:.2f}% interpolated, "
             f"solar={result.report.solar_source})"
         )

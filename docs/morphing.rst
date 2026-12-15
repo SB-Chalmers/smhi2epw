@@ -165,7 +165,7 @@ Python workflow
                            latitude=59.3293, longitude=18.0686),
        ],
        years=[2022, 2023],
-       output_dir="weather-study",
+       directory="weather-study",
        compiler_options={"cache_dir": ".smhi_cache"},
        morphing=[
            MorphConfig(

@@ -94,10 +94,10 @@ def test_printouts_end_with_the_next_step():
     text = repr(result)
     assert "gothenburg.epw" in text and "8760 rows" in text and "1.2% filled" in text
     assert "reanalysis" in text and text.endswith(
-        "Next: read_epw(result.output_path) or result.report"
+        "Next: read_epw(result.path) or result.report"
     )
     assert len(repr(CompileResult(unusual, 8784, None, 0.5, None, None))) <= 160
     assert repr(MorphResult(unusual, unusual, "ssp245", 2050, unusual)).endswith(
-        "read_epw(result.output_path)"
+        "read_epw(result.path)"
     )
     assert repr(BatchResult([], [], unusual)).endswith("See .amy_results")

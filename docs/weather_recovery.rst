@@ -214,7 +214,7 @@ Python::
 
     result = compile_epw(EPWConfig(
         year=2018,
-        output_path="weather-2018.epw",  # parent directory must exist
+        path="weather-2018.epw",  # parent directory must exist
         latitude=59.3,
         longitude=18.0,
         weather_policy="automatic",  # default; also enables assessed donors

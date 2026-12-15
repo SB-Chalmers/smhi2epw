@@ -123,15 +123,15 @@ class BatchResult:
             "amy_count": len(self.amy_results),
             "future_count": len(self.morph_results),
             "manifest_path": self.manifest_path,
-            "amy_paths": [item.output_path for item in self.amy_results],
-            "future_paths": [item.output_path for item in self.morph_results],
+            "amy_paths": [item.path for item in self.amy_results],
+            "future_paths": [item.path for item in self.morph_results],
         }
 
 
 def plan_amy_batch(
     locations: Sequence[WeatherLocation],
     years: Sequence[int],
-    output_dir: str | Path,
+    directory: str | Path,
     *,
     compiler_options: Mapping[str, Any] | None = None,
 ) -> list[EPWConfig]:
@@ -148,7 +148,7 @@ def plan_amy_batch(
         Explicit station or coordinate selections. No objects are modified.
     years : sequence of int
         Completed source calendar years from 1999 onward.
-    output_dir : str or Path
+    directory : str or Path
         Destination root, relative to the current working directory.
     compiler_options : mapping, optional
         Common EPWConfig recovery, radiation, cache and worker settings.
@@ -193,7 +193,7 @@ def plan_amy_batch(
     options = dict(compiler_options or {})
     reserved = set(WeatherLocation.__dataclass_fields__) | {
         "year",
-        "output_path",
+        "path",
         "provenance_path",
     }
     if reserved & options.keys():
@@ -210,14 +210,14 @@ def plan_amy_batch(
         fields["city"] = location.city or location.name
         for year in years:
             output = (
-                Path(output_dir).absolute()
+                Path(directory).absolute()
                 / location.name
                 / str(year)
                 / f"{location.name}_{year}.epw"
             )
             config = EPWConfig(
                 year=year,
-                output_path=str(output),
+                path=str(output),
                 provenance_path=str(output) + ".json",
                 **fields,
                 **options,
@@ -229,24 +229,22 @@ def plan_amy_batch(
 
 def _compile_baseline(config: EPWConfig) -> CompileResult:
     """Stage a compiler result and receipt before enforcing no-overwrite publication."""
-    target = Path(config.output_path)
+    target = Path(config.path)
     with tempfile.TemporaryDirectory(
         prefix=".smhi2epw-amy-", dir=target.parent
     ) as temporary:
         staged = Path(temporary) / target.name
         staged_receipt = Path(str(staged) + ".json")
-        job = replace(
-            config, output_path=str(staged), provenance_path=str(staged_receipt)
-        )
+        job = replace(config, path=str(staged), provenance_path=str(staged_receipt))
         result = compile_epw(job)
-        result.output_path = config.output_path
+        result.path = config.path
         if staged_receipt.is_file():
             receipt = read_json(staged_receipt)
             if not isinstance(receipt, dict):
                 raise ValidationError("compiler provenance must be a JSON object")
-            receipt["configuration"]["output_path"] = config.output_path
+            receipt["configuration"]["output_path"] = config.path
             receipt["configuration"]["provenance_path"] = config.provenance_path
-            receipt["result"]["output_path"] = config.output_path
+            receipt["result"]["output_path"] = config.path
             write_json(staged_receipt, receipt, overwrite=True)
         publish_file(staged, target)
         if staged_receipt.is_file():
@@ -258,7 +256,7 @@ def _compile_baseline(config: EPWConfig) -> CompileResult:
 def compile_amy_batch(
     locations: Sequence[WeatherLocation],
     years: Sequence[int],
-    output_dir: str | Path,
+    directory: str | Path,
     *,
     morphing: Sequence[MorphConfig] = (),
     compiler_options: Mapping[str, Any] | None = None,
@@ -273,7 +271,7 @@ def compile_amy_batch(
 
     Parameters
     ----------
-    locations, years, output_dir, compiler_options
+    locations, years, directory, compiler_options
         Same inputs as :func:`plan_amy_batch`.
     morphing : sequence of MorphConfig, optional
         At most one configuration per climate family; empty means AMYs only.
@@ -311,21 +309,21 @@ def compile_amy_batch(
     from . import __version__
 
     jobs = plan_amy_batch(
-        locations, years, output_dir, compiler_options=compiler_options
+        locations, years, directory, compiler_options=compiler_options
     )
     families = [config.family for config in morphing]
     if len(set(families)) != len(families):
         raise ValidationError("provide at most one morphing configuration per family")
-    manifest = Path(output_dir).resolve() / "manifest.json"
+    manifest = Path(directory).resolve() / "manifest.json"
     if manifest.exists():
         raise ValidationError(f"refusing to overwrite batch manifest: {manifest}")
     for job in jobs:
-        for path in (Path(job.output_path), Path(str(job.output_path) + ".json")):
+        for path in (Path(job.path), Path(str(job.path) + ".json")):
             if path.exists():
                 raise ValidationError(f"refusing to overwrite batch output: {path}")
         for config in morphing:
             _selection(config)
-            future = Path(job.output_path).parent / "future" / config.family
+            future = Path(job.path).parent / "future" / config.family
             if future.exists() and any(future.iterdir()):
                 raise ValidationError(
                     f"morphing output directory is not empty: {future}"
@@ -347,10 +345,10 @@ def compile_amy_batch(
     write_json(manifest, payload)
     try:
         for job in jobs:
-            Path(job.output_path).parent.mkdir(parents=True, exist_ok=True)
+            Path(job.path).parent.mkdir(parents=True, exist_ok=True)
             entry: dict[str, Any] = {
                 "source_year": job.year,
-                "amy_path": job.output_path,
+                "amy_path": job.path,
                 "status": "compiling",
                 "morphed": [],
             }
@@ -366,8 +364,8 @@ def compile_amy_batch(
             )
             write_json(manifest, payload, overwrite=True)
             for config in morphing:
-                future = Path(job.output_path).parent / "future" / config.family
-                outputs = morph_epw(job.output_path, future, config)
+                future = Path(job.path).parent / "future" / config.family
+                outputs = morph_epw(job.path, future, config)
                 result.morph_results.extend(outputs)
                 entry["morphed"].extend(asdict(output) for output in outputs)
                 write_json(manifest, payload, overwrite=True)

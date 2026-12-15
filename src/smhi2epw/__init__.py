@@ -22,7 +22,7 @@ Examples
 >>> from smhi2epw import EPWConfig, compile_epw, read_epw
 >>> config = EPWConfig(2023, "gothenburg.epw", station_id=71420)
 >>> result = compile_epw(config)  # doctest: +SKIP
->>> weather = read_epw(result.output_path)  # doctest: +SKIP
+>>> weather = read_epw(result.path)  # doctest: +SKIP
 
 Names are imported on first use, so ``from smhi2epw import read_epw`` does not
 load the download, solar or morphing modules.

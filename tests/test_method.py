@@ -87,7 +87,7 @@ class OfflineSession:
 @pytest.mark.parametrize("scenario", ["primary", "reconstructed"])
 def test_compilation_reproduces_from_the_raw_cache(tmp_path, scenario):
     first = compile_weather(tmp_path / "first", scenario=scenario)
-    receipt = json.loads(Path(first.output_path + ".json").read_text())
+    receipt = json.loads(Path(first.path + ".json").read_text())
     assert receipt["recovery_method"] == recovery_method()
 
     cache = tmp_path / "first" / f"raw-cache-2023-{scenario}"
@@ -96,13 +96,13 @@ def test_compilation_reproduces_from_the_raw_cache(tmp_path, scenario):
     again = compile_epw(
         EPWConfig(
             year=2023,
-            output_path=str(tmp_path / "again" / "weather.epw"),
+            path=str(tmp_path / "again" / "weather.epw"),
             latitude=57.7,
             longitude=12.0,
             city="Deterministic engineering fixture",
             weather_policy="automatic",
             target_elevation_m=50.0,
-            max_workers=2,
+            workers=2,
         ),
         client=client,
     )
@@ -110,6 +110,6 @@ def test_compilation_reproduces_from_the_raw_cache(tmp_path, scenario):
     def digest(path):
         return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
-    assert digest(again.output_path) == digest(first.output_path)
-    replayed = json.loads(Path(again.output_path + ".json").read_text())
+    assert digest(again.path) == digest(first.path)
+    replayed = json.loads(Path(again.path + ".json").read_text())
     assert replayed["epw_sha256"] == receipt["epw_sha256"]

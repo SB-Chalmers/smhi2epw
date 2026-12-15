@@ -918,7 +918,7 @@ def ingest(
     meta: StationMeta,
     year: int,
     client: CachedClient,
-    max_workers: int = 8,
+    workers: int = 8,
     utc_offset: float = 0.0,
     accepted_quality: Optional[set] = None,
     radiation_station_id: Optional[int] = None,
@@ -937,7 +937,7 @@ def ingest(
         Actual meteorological year.
     client
         Cache-aware SMHI transport.
-    max_workers
+    workers
         Maximum concurrent parameter requests.
     utc_offset
         Whole-hour LST offset used only to size the year-boundary buffer.
@@ -993,7 +993,7 @@ def ingest(
     )
 
     tasks = {}
-    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+    with ThreadPoolExecutor(max_workers=workers) as pool:
         for param, column in C.METOBS_PARAMETERS.items():
             tasks[
                 pool.submit(

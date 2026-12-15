@@ -462,7 +462,7 @@ def test_compiler_opt_in_recovers_49_hours(tmp_path, monkeypatch):
     config = EPWConfig(
         year=YEAR,
         station_id=STATION_ID,
-        output_path=str(tmp_path / "recovered.epw"),
+        path=str(tmp_path / "recovered.epw"),
         metobs_gap_fallback=True,
         # Strict donors keep no length limit; automatic sends >48 h to ERA5.
         weather_policy="strict",
@@ -490,7 +490,7 @@ def test_invalid_config_before_network(tmp_path, settings):
             EPWConfig(
                 year=2020,
                 station_id=1,
-                output_path=str(tmp_path / "weather.epw"),
+                path=str(tmp_path / "weather.epw"),
                 **settings,
             ),
             client=object(),
