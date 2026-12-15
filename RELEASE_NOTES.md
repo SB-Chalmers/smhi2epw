@@ -34,6 +34,11 @@ line changes, and there are no deprecated aliases (#52).
 
 ## Other changes
 
+`ProcessingReport.solar_source` now names what most hours use. A year of supplied
+STRÅNG DNI with a few Erbs fallback hours keeps `measured+strang_partition` (or
+`strang`) instead of switching to the `+erbs` label. The fallback hours are counted in
+the new `ProcessingReport.erbs_fallback_hours` (#63).
+
 `read_epw` is about 2.4× faster (0.18 s to 0.07 s for an 8760-hour file). It converts
 numeric fields with NumPy and checks calendar dates without a per-row loop. The frames,
 dtypes and error messages are unchanged (#58).

@@ -565,6 +565,7 @@ def compile_epw(
     if is_automatic:
         report.solar_source = frame.attrs["automatic_solar_source"]
         report.clamped_dni_hours += frame.attrs.get("automatic_clamped_dni_hours", 0)
+        report.erbs_fallback_hours = frame.attrs.get("automatic_erbs_fallback_hours", 0)
     log.info(
         "interpolated %.3f%% of observation samples",
         report.total_interpolated_fraction * 100.0,
@@ -577,9 +578,10 @@ def compile_epw(
             extra={"epsm_event": "weather.columns.missing"},
         )
     log.info(
-        "solar source: %s; cloud data %s; clamped %d DNI hours; "
+        "solar source: %s (%d Erbs fallback hours); cloud data %s; clamped %d DNI hours; "
         "max solar energy-balance residual %.1f W/m^2",
         report.solar_source,
+        report.erbs_fallback_hours,
         "available" if report.cloud_available else "unavailable",
         report.clamped_dni_hours,
         report.energy_balance_max_residual,

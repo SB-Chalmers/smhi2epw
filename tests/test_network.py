@@ -42,6 +42,8 @@ def test_compile_gothenburg_live(
 
     assert result.rows == expected_rows
     assert result.report.solar_source == expected_source
+    # A few hours without usable STRÅNG DNI fall back to Erbs without relabelling (#63).
+    assert result.report.erbs_fallback_hours < 0.01 * expected_rows
     assert out.exists()
 
     lines = out.read_text(encoding="utf-8").splitlines()
