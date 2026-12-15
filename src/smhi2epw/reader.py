@@ -16,7 +16,7 @@ import csv
 import hashlib
 import io
 import os
-from calendar import isleap, monthrange
+from calendar import isleap
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -496,6 +496,9 @@ def _check_required(frame: pd.DataFrame, required: tuple[str, ...]) -> None:
             )
 
 
+_DAYS_IN_MONTH = np.array([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
+
+
 def _validate_read_calendar(frame: pd.DataFrame) -> None:
     """Require possible dates and complete ordered hourly annual coverage.
 
@@ -531,12 +534,15 @@ def _validate_read_calendar(frame: pd.DataFrame) -> None:
     years = frame["year"].to_numpy(dtype=int)
     months = frame["month"].to_numpy(dtype=int)
     days = frame["day"].to_numpy(dtype=int)
-    for number, (year, month, day) in enumerate(zip(years, months, days), start=1):
-        if day > monthrange(year, month)[1]:
-            raise ValidationError(
-                f"EPW data row {number} contains an impossible calendar date: "
-                f"{year:04d}-{month:02d}-{day:02d}"
-            )
+    leap = (years % 4 == 0) & ((years % 100 != 0) | (years % 400 == 0))
+    month_days = _DAYS_IN_MONTH[months - 1] + ((months == 2) & leap)
+    impossible = np.flatnonzero(days > month_days)
+    if len(impossible):
+        number = int(impossible[0])
+        raise ValidationError(
+            f"EPW data row {number + 1} contains an impossible calendar date: "
+            f"{years[number]:04d}-{months[number]:02d}-{days[number]:02d}"
+        )
 
     reference_year = 2000 if len(frame) == 8784 else 2001
     expected = pd.date_range(f"{reference_year}-01-01", periods=len(frame), freq="h")
@@ -590,6 +596,29 @@ def _validate_read_frame(frame: pd.DataFrame) -> None:
     paired = frame[["dry_bulb", "dew_point"]].dropna()
     if np.any(paired["dew_point"].to_numpy() > paired["dry_bulb"].to_numpy() + 0.2):
         raise ValidationError("EPW dew point exceeds dry-bulb temperature")
+
+
+def _numeric_column(column: str, values: tuple[str, ...], validate: bool) -> pd.Series:
+    """Convert one EPW field as ``pd.to_numeric(errors="coerce")`` would.
+
+    Whole numbers stay ``int64`` and anything else becomes ``float64``, the
+    same dtypes ``to_numeric`` gives. Direct NumPy conversion covers clean
+    columns; a column with an unparsable value takes the ``to_numeric`` route,
+    so it is coerced (or reported) exactly as before.
+    """
+    for dtype in (np.int64, np.float64):
+        try:
+            return pd.Series(np.array(values, dtype=dtype))
+        except (ValueError, OverflowError):
+            continue
+    converted = pd.to_numeric(pd.Series(values, dtype=object), errors="coerce")
+    if validate and converted.isna().any():
+        bad_rows = converted.isna().to_numpy().nonzero()[0]
+        raise ValidationError(
+            f"EPW column '{column}' contains a nonnumeric value on "
+            f"data row {int(bad_rows[0]) + 1}"
+        )
+    return converted
 
 
 @logged_operation("weather.inspect")
@@ -719,20 +748,14 @@ def read_epw(
                 f"EPW line {number} has {len(row)} fields instead of 35"
             )
 
-    frame = pd.DataFrame(data_rows, columns=EPW_COLUMNS)
-    for column in EPW_COLUMNS:
+    fields = list(zip(*data_rows)) if data_rows else [()] * len(EPW_COLUMNS)
+    columns: dict[str, object] = {}
+    for column, values in zip(EPW_COLUMNS, fields):
         if column in _TEXT_COLUMNS:
-            frame[column] = frame[column].astype("string")
+            columns[column] = pd.array(values, dtype="string")
         else:
-            raw = frame[column]
-            converted = pd.to_numeric(raw, errors="coerce")
-            if validate and converted.isna().any():
-                bad_rows = (converted.isna()).to_numpy().nonzero()[0]
-                raise ValidationError(
-                    f"EPW column '{column}' contains a nonnumeric value on "
-                    f"data row {int(bad_rows[0]) + 1}"
-                )
-            frame[column] = converted
+            columns[column] = _numeric_column(column, values, validate)
+    frame = pd.DataFrame(columns, columns=EPW_COLUMNS)
     validation_frame = frame
     if missing_as_nan:
         for column, token in _MISSING_TOKENS.items():
