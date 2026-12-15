@@ -108,7 +108,10 @@ class BatchResult:
 
     def __repr__(self) -> str:
         """Show completed file counts without expanding annual weather reports."""
-        return f"BatchResult(amys={len(self.amy_results)}, future_epws={len(self.morph_results)}, manifest={reprlib.repr(self.manifest_path)})"
+        return (
+            f"BatchResult(amys={len(self.amy_results)}, future_epws={len(self.morph_results)}, "
+            f"manifest={reprlib.repr(self.manifest_path)}). See .amy_results"
+        )
 
     def __str__(self) -> str:
         """Return the same bounded description for ordinary printing."""
