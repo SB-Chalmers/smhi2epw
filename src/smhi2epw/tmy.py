@@ -24,7 +24,7 @@ If the live index cannot be fetched, a bundled snapshot of the Swedish rows
 
 Examples
 --------
->>> from smhi2epw import tmy_references
+>>> from smhi2epw.tmy import tmy_references
 >>> refs = tmy_references("SWE")  # doctest: +SKIP
 >>> refs[0].url  # doctest: +SKIP
 'https://climate.onebuilding.org/WMO_Region_6_Europe/SWE_Sweden/...zip'

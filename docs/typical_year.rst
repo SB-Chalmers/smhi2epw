@@ -9,7 +9,8 @@ the typical year keeps realistic day-to-day weather.
 
 .. code-block:: python
 
-   from smhi2epw import EPWConfig, assess_tmy, compile_epw, compile_tmy
+   from smhi2epw import EPWConfig, compile_epw, compile_tmy
+   from smhi2epw.typical_year import assess_tmy
 
    paths = []
    for year in range(2010, 2024):
@@ -63,7 +64,7 @@ The output file
 The typical year always has 8760 hours. A leap year's 29 February counts in the
 statistics but is not written. The EPW year column keeps each month's source
 year, the data period is ``1/1`` to ``12/31`` without years (so
-:attr:`smhi2epw.EPWHeader.declared_year` is ``None``), the location source is
+:attr:`smhi2epw.reader.EPWHeader.declared_year` is ``None``), the location source is
 ``SMHI-TMY``, and ``COMMENTS 1`` names the method, the year range and the year
 chosen for each month. ``COMMENTS 2`` is copied from the first input because it
 carries the data attribution. Design conditions, typical and extreme periods
@@ -91,7 +92,7 @@ Inputs and limits
 Checking a typical year
 -----------------------
 
-:func:`smhi2epw.assess_tmy` compares any typical year, from this package or
+:func:`smhi2epw.typical_year.assess_tmy` compares any typical year, from this package or
 elsewhere, with the actual years it should represent. For each month and for
 temperature, irradiance, humidity and wind speed it reports the typical-year
 mean, the record's mean, lowest and highest monthly means, the bias, and the

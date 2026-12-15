@@ -529,7 +529,7 @@ def assess_tmy(
 
     Examples
     --------
-    >>> from smhi2epw import assess_tmy
+    >>> from smhi2epw.typical_year import assess_tmy
     >>> report = assess_tmy("goteborg_tmy.epw", paths)  # doctest: +SKIP
     >>> report.query("parameter == 'dry_bulb'")[["tmy_mean", "bias"]]  # doctest: +SKIP
     """

@@ -38,7 +38,8 @@ Files whose year is not yet final in SMHI's quality control are stored as
 
 Examples
 --------
->>> from smhi2epw import WeatherLibrary, WeatherLocation, get_weather
+>>> from smhi2epw import WeatherLibrary, get_weather
+>>> from smhi2epw.batch import WeatherLocation
 >>> library = WeatherLibrary("weather-library", create=True)  # doctest: +SKIP
 >>> place = WeatherLocation("gbg", station_id=71420)
 >>> weather = get_weather(place, 2021, library=library)  # doctest: +SKIP
@@ -178,7 +179,7 @@ def location_key(location: WeatherLocation) -> str:
 
     Examples
     --------
-    >>> from smhi2epw import WeatherLocation
+    >>> from smhi2epw.batch import WeatherLocation
     >>> from smhi2epw.library import location_key
     >>> location_key(WeatherLocation("gbg", station_id=71420))
     'station:71420'

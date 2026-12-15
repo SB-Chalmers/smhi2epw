@@ -667,7 +667,8 @@ def read_epw(
 
     Examples
     --------
-    >>> from smhi2epw import ENERGYPLUS_REQUIRED_FIELDS, read_epw
+    >>> from smhi2epw import read_epw
+    >>> from smhi2epw.reader import ENERGYPLUS_REQUIRED_FIELDS
     >>> weather = read_epw("gothenburg_2023.epw")  # doctest: +SKIP
     >>> weather[["dry_bulb", "ghi"]].describe()  # doctest: +SKIP
     >>> weather.attrs["location"]["city"]  # doctest: +SKIP

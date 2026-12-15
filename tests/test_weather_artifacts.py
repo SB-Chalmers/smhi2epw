@@ -8,7 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from smhi2epw import BatchResult, MorphConfig, MorphResult, WeatherLocation, io
+from smhi2epw import io
+from smhi2epw.batch import BatchResult, WeatherLocation
+from smhi2epw.morphing import MorphConfig, MorphResult
 
 
 def test_no_overwrite_is_enforced_at_publication(tmp_path, monkeypatch):

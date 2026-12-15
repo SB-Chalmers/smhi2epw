@@ -19,21 +19,12 @@ import pandas as pd
 import pytest
 from fixtures.provider_replay import ReplaySession, compile_weather
 
-from smhi2epw import (
-    MorphConfig,
-    MorphingError,
-    WeatherLocation,
-    batch,
-    cli,
-    compile_amy_batch,
-    morph_epw,
-    morphing,
-    plan_amy_batch,
-    read_epw,
-)
+from smhi2epw import batch, cli, compile_amy_batch, morph_epw, morphing, read_epw
+from smhi2epw.batch import WeatherLocation, plan_amy_batch
 from smhi2epw.errors import IngestionError, ValidationError
 from smhi2epw.export import build_header, expected_rows, write_epw
 from smhi2epw.ingestion import CachedClient
+from smhi2epw.morphing import MorphConfig, MorphingError
 
 
 def _epw(path, year=2023):

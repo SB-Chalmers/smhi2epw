@@ -8,7 +8,8 @@ library first and builds a file only when it is missing.
 
 .. code-block:: python
 
-   from smhi2epw import WeatherLibrary, WeatherLocation, get_weather
+   from smhi2epw import WeatherLibrary, get_weather
+   from smhi2epw.batch import WeatherLocation
 
    library = WeatherLibrary("weather-library", create=True)
    place = WeatherLocation("gothenburg", station_id=71420)
@@ -44,7 +45,7 @@ files; the exact smhi2epw version is in each file's receipt. The first recipe,
 ``gap-type-rule-v1``, is automatic mode with gap-type routing: general-weather
 gaps over 48 hours and solar gaps over 3 hours go to ERA5. ``"default"`` means
 this recipe. Recipes fix the fill settings; the location fields come from
-:class:`smhi2epw.WeatherLocation`.
+:class:`smhi2epw.batch.WeatherLocation`.
 
 Modes
 -----
@@ -55,7 +56,7 @@ Modes
 ``local``
    Build into ``output_dir`` only, without a library, as before.
 ``offline``
-   Look up only and raise :class:`smhi2epw.LibraryMiss` on a miss. Nothing is
+   Look up only and raise :class:`smhi2epw.library.LibraryMiss` on a miss. Nothing is
    downloaded, so this suits compute jobs that read a mounted snapshot.
 
 Rules

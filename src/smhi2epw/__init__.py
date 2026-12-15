@@ -1,23 +1,21 @@
 """Compile SMHI open data into EnergyPlus Weather Actual Meteorological Years.
 
-The top-level namespace contains the stable entry points needed by most users.
-Lower-level ingestion, processing, solar, and export modules remain available
-for teaching and advanced quality-control workflows.
+The top level holds the entry points most work starts from. Everything else is
+imported from its module, for example ``from smhi2epw.batch import WeatherLocation``
+or ``from smhi2epw.errors import ValidationError``.
 
 Public API
 ----------
-- :func:`compile_epw`: high-level one-call compiler.
-- :func:`read_epw`: load an AMY or TMY into pandas; the shared EPSM reader.
-- :func:`read_epw_header`: parse only the EPW header lines.
-- :class:`EPWConfig`: compilation configuration.
-- :class:`StationMeta`: station metadata container.
-- :func:`list_stations` / :func:`usable_years`: SMHI station catalogue.
-- :func:`compile_tmy` / :func:`assess_tmy`: build a typical year from actual
-  years with ISO 15927-4, and compare it with the record.
-- :func:`get_weather` / :class:`WeatherLibrary`: shared weather library that
-  builds each file once.
-- :func:`tmy_references`: links to OneBuilding typical-year (TMYx) files.
-- :class:`Smhi2EpwError`: common expected-error boundary.
+- :func:`compile_epw` with :class:`EPWConfig`: compile one actual year.
+- :func:`compile_amy_batch`: compile many years or places in one call.
+- :func:`compile_tmy`: build a typical year from actual years with ISO 15927-4.
+- :func:`morph_epw`: morph a weather file to a future climate.
+- :func:`read_epw` / :func:`read_epw_header`: the shared EPSM reader.
+- :func:`list_stations`: the SMHI station catalogue.
+- :func:`get_weather`, :class:`WeatherLibrary`, :class:`WeatherFile`: the shared
+  weather library, which builds each file once.
+- :class:`Smhi2EpwError`: common expected-error boundary; the specific errors are
+  in ``smhi2epw.errors``.
 
 Examples
 --------
@@ -36,70 +34,29 @@ from importlib.metadata import PackageNotFoundError, version
 from typing import TYPE_CHECKING
 
 _EXPORTS = {
-    "WeatherLocation": ".batch",
-    "BatchResult": ".batch",
     "compile_amy_batch": ".batch",
-    "plan_amy_batch": ".batch",
-    "CatalogueStation": ".catalogue",
-    "StationCatalogue": ".catalogue",
     "list_stations": ".catalogue",
-    "usable_years": ".catalogue",
     "EPWConfig": ".compiler",
     "compile_epw": ".compiler",
-    "DataGapError": ".errors",
-    "IngestionError": ".errors",
     "Smhi2EpwError": ".errors",
-    "ValidationError": ".errors",
-    "StationMeta": ".ingestion",
-    "MorphConfig": ".morphing",
-    "MorphingError": ".morphing",
-    "MorphResult": ".morphing",
     "morph_epw": ".morphing",
-    "EPW_COLUMNS": ".reader",
-    "ENERGYPLUS_REQUIRED_FIELDS": ".reader",
-    "DataPeriod": ".reader",
-    "EPWHeader": ".reader",
-    "EPWLocation": ".reader",
-    "GroundTemperatures": ".reader",
     "read_epw": ".reader",
     "read_epw_header": ".reader",
-    "TmyReference": ".tmy",
-    "tmy_references": ".tmy",
-    "MonthSelection": ".typical_year",
-    "TmyResult": ".typical_year",
-    "assess_tmy": ".typical_year",
     "compile_tmy": ".typical_year",
-    "LibraryMiss": ".library",
     "WeatherFile": ".library",
     "WeatherLibrary": ".library",
     "get_weather": ".library",
 }
 
 if TYPE_CHECKING:
-    from .batch import BatchResult, WeatherLocation, compile_amy_batch, plan_amy_batch
-    from .catalogue import (
-        CatalogueStation,
-        StationCatalogue,
-        list_stations,
-        usable_years,
-    )
+    from .batch import compile_amy_batch
+    from .catalogue import list_stations
     from .compiler import EPWConfig, compile_epw
-    from .errors import DataGapError, IngestionError, Smhi2EpwError, ValidationError
-    from .ingestion import StationMeta
-    from .library import LibraryMiss, WeatherFile, WeatherLibrary, get_weather
-    from .morphing import MorphConfig, MorphingError, MorphResult, morph_epw
-    from .reader import (
-        ENERGYPLUS_REQUIRED_FIELDS,
-        EPW_COLUMNS,
-        DataPeriod,
-        EPWHeader,
-        EPWLocation,
-        GroundTemperatures,
-        read_epw,
-        read_epw_header,
-    )
-    from .tmy import TmyReference, tmy_references
-    from .typical_year import MonthSelection, TmyResult, assess_tmy, compile_tmy
+    from .errors import Smhi2EpwError
+    from .library import WeatherFile, WeatherLibrary, get_weather
+    from .morphing import morph_epw
+    from .reader import read_epw, read_epw_header
+    from .typical_year import compile_tmy
 
 
 def __getattr__(name: str) -> object:
@@ -118,43 +75,18 @@ def __dir__() -> list[str]:
 
 
 __all__ = [
-    "WeatherLocation",
-    "BatchResult",
     "compile_amy_batch",
-    "plan_amy_batch",
-    "MorphConfig",
-    "MorphResult",
-    "MorphingError",
-    "morph_epw",
     "compile_epw",
+    "compile_tmy",
     "EPWConfig",
-    "StationMeta",
-    "Smhi2EpwError",
-    "DataGapError",
-    "IngestionError",
-    "ValidationError",
+    "get_weather",
+    "list_stations",
+    "morph_epw",
     "read_epw",
     "read_epw_header",
-    "EPWHeader",
-    "EPWLocation",
-    "GroundTemperatures",
-    "DataPeriod",
-    "ENERGYPLUS_REQUIRED_FIELDS",
-    "list_stations",
-    "usable_years",
-    "StationCatalogue",
-    "CatalogueStation",
-    "tmy_references",
-    "TmyReference",
-    "compile_tmy",
-    "assess_tmy",
-    "TmyResult",
-    "MonthSelection",
-    "get_weather",
-    "WeatherLibrary",
+    "Smhi2EpwError",
     "WeatherFile",
-    "LibraryMiss",
-    "EPW_COLUMNS",
+    "WeatherLibrary",
     "__version__",
 ]
 

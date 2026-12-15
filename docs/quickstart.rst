@@ -83,7 +83,8 @@ what a simulation needs:
 
 .. code-block:: python
 
-   from smhi2epw import ENERGYPLUS_REQUIRED_FIELDS, read_epw, read_epw_header
+   from smhi2epw import read_epw, read_epw_header
+   from smhi2epw.reader import ENERGYPLUS_REQUIRED_FIELDS
 
    weather = read_epw(
        "stockholm_tmyx.epw",

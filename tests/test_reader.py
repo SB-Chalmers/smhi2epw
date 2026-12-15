@@ -9,9 +9,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from smhi2epw import EPW_COLUMNS, read_epw
+from smhi2epw import read_epw
 from smhi2epw.errors import ValidationError
 from smhi2epw.export import build_header, expected_rows, write_epw
+from smhi2epw.reader import EPW_COLUMNS
 
 
 def _write_valid_epw(path: Path, year: int = 2021) -> Path:
@@ -348,7 +349,7 @@ def test_read_epw_header_rejects_malformed_records(tmp_path, number, line, match
 def test_read_epw_attaches_header_and_checksum_of_parsed_bytes(tmp_path):
     import hashlib
 
-    from smhi2epw import EPWHeader
+    from smhi2epw.reader import EPWHeader
 
     path = _write_valid_epw(tmp_path / "w.epw")
     weather = read_epw(path)
@@ -393,7 +394,7 @@ def test_calendar_year_checks_order_even_without_validation(tmp_path):
 
 @pytest.mark.parametrize("missing_as_nan", [True, False])
 def test_require_rejects_missing_sentinels(tmp_path, missing_as_nan):
-    from smhi2epw import ENERGYPLUS_REQUIRED_FIELDS
+    from smhi2epw.reader import ENERGYPLUS_REQUIRED_FIELDS
 
     path = _write_valid_epw(tmp_path / "w.epw")
     rows = list(csv.reader(path.read_text(encoding="utf-8").splitlines()))
@@ -463,3 +464,25 @@ def test_read_epw_from_an_open_text_stream_matches_the_path(tmp_path: Path) -> N
     assert not stream.closed
     with pytest.raises(TypeError, match="text stream"):
         read_epw(io.BytesIO(text.encode()))
+
+
+def test_top_level_is_the_short_list():
+    import smhi2epw
+
+    assert set(smhi2epw.__all__) == {
+        "EPWConfig",
+        "Smhi2EpwError",
+        "WeatherFile",
+        "WeatherLibrary",
+        "__version__",
+        "compile_amy_batch",
+        "compile_epw",
+        "compile_tmy",
+        "get_weather",
+        "list_stations",
+        "morph_epw",
+        "read_epw",
+        "read_epw_header",
+    }
+    assert all(hasattr(smhi2epw, name) for name in smhi2epw.__all__)
+    assert not hasattr(smhi2epw, "MorphConfig")

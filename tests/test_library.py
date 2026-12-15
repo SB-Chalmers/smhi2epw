@@ -12,10 +12,12 @@ from pathlib import Path
 import pytest
 from test_typical_year import _amy
 
-from smhi2epw import LibraryMiss, WeatherLibrary, WeatherLocation, get_weather
+from smhi2epw import WeatherLibrary, get_weather
 from smhi2epw import library as lib
+from smhi2epw.batch import WeatherLocation
 from smhi2epw.errors import ValidationError
 from smhi2epw.io import file_sha256
+from smhi2epw.library import LibraryMiss
 
 GBG = WeatherLocation("gbg", station_id=71420)
 POINT = WeatherLocation("point", latitude=59.3293, longitude=18.0686)
