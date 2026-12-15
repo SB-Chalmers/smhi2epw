@@ -29,6 +29,10 @@ line changes, and there are no deprecated aliases (#52).
 
 ## Other changes
 
+- `read_epw` is about 2.4× faster (0.18 s to 0.07 s for an 8760-hour file).
+  It converts numeric fields with NumPy and checks calendar dates without a
+  per-row loop. The frames, dtypes and error messages are unchanged (#58).
+
 The PyPI publish job in `release.yml` now runs in the GitHub environment `pypi`, like
 the other EPSM packages, so PyPI's trusted publisher can be limited to that
 environment and a reviewer can be required before publishing (#30).
