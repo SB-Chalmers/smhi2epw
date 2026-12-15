@@ -123,8 +123,8 @@ def test_output_is_a_valid_typical_year(tmp_path):
     offsets = {2010 + i: float((i * 7) % 11 - 5) for i in range(11)}
     paths = _record(tmp_path, offsets)
     result = compile_tmy(paths, tmp_path / "tmy.epw")
-    weather = read_epw(result.output_path, calendar_year=2023)
-    header = read_epw_header(result.output_path)
+    weather = read_epw(result.path, calendar_year=2023)
+    header = read_epw_header(result.path)
 
     assert len(weather) == 8760
     assert header.declared_year is None
@@ -143,7 +143,7 @@ def test_leap_day_is_used_for_statistics_but_not_written(tmp_path):
     paths = _record(tmp_path, offsets)
     result = compile_tmy(paths, tmp_path / "tmy.epw")
     assert result.selection[1].year == 2012
-    weather = read_epw(result.output_path)
+    weather = read_epw(result.path)
     assert len(weather) == 8760
     assert not ((weather["month"] == 2) & (weather["day"] == 29)).any()
 
@@ -153,7 +153,7 @@ def test_joins_between_years_are_smoothed_linearly(tmp_path):
     paths = _record(tmp_path, offsets)
     result = compile_tmy(paths, tmp_path / "plain.epw")
     assert [s.year for s in result.selection] == [2015] * 12
-    plain = read_epw(result.output_path)
+    plain = read_epw(result.path)
     source = read_epw(paths[5])
     # Same year on both sides: no smoothing, values equal the source year.
     np.testing.assert_allclose(plain["dry_bulb"], source["dry_bulb"])
@@ -244,7 +244,7 @@ def test_assess_tmy_reports_bias_and_fit(tmp_path):
     offsets = {2010 + i: float(i - 5) for i in range(11)}
     paths = _record(tmp_path, offsets)
     result = compile_tmy(paths, tmp_path / "tmy.epw")
-    report = assess_tmy(result.output_path, paths)
+    report = assess_tmy(result.path, paths)
 
     assert len(report) == 48
     temperature = report[report["parameter"] == "dry_bulb"]

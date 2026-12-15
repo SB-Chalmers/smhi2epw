@@ -114,7 +114,7 @@ def _read_results(database: Path, year: int) -> tuple[pd.DataFrame, dict]:
 
 def run_energyplus(
     epw_path: str | Path,
-    output_dir: str | Path,
+    directory: str | Path,
     executable: str | Path | None = None,
 ) -> dict:
     """Simulate the versioned one-zone model and return hourly and annual results.
@@ -140,7 +140,7 @@ def run_energyplus(
         8784 if pd.Timestamp(year=year, month=12, day=31).is_leap_year else 8760
     ):
         raise ValueError("Expected a complete EPW calendar year")
-    output = Path(output_dir).resolve()
+    output = Path(directory).resolve()
     output.mkdir(parents=True, exist_ok=False)
     template = Path(__file__).with_name("single_zone.idf").read_text(encoding="utf-8")
     model = output / "single_zone.idf"

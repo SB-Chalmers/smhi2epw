@@ -14,6 +14,23 @@
 
 ## Renamed or removed
 
+File, folder and worker arguments have the names the other EPSM packages use. These are
+clean breaks with no aliases (#62).
+
+| Old | Use instead |
+| --- | --- |
+| `EPWConfig(output_path=...)`, `config.output_path` | `EPWConfig(path=...)`, `config.path` |
+| `EPWConfig(max_workers=...)` | `EPWConfig(workers=...)` |
+| `result.output_path` on the results of `compile_epw`, `compile_tmy` and `morph_epw` | `result.path` |
+| `compile_tmy(..., output_path=...)` | `compile_tmy(..., path=...)` |
+| `compile_amy_batch(..., output_dir=...)`, `plan_amy_batch(..., output_dir=...)` | `directory=...` |
+| `morph_epw(source_path, output_dir, config)` | `morph_epw(source_path, directory, config)` |
+| `get_weather(..., output_dir=...)` | `get_weather(..., directory=...)` |
+
+The command line (`--output`, `--max-workers`, `output_dir` in a batch plan file) and the
+keys in provenance receipts and batch manifests (`output_path`, `max_workers`) are unchanged,
+so existing files and scripts keep working.
+
 The top level of `smhi2epw` is now a short list: `get_weather`, `compile_epw`,
 `compile_tmy`, `compile_amy_batch`, `morph_epw`, `read_epw`, `read_epw_header`,
 `list_stations`, `WeatherFile`, `WeatherLibrary`, `EPWConfig` and `Smhi2EpwError`. The

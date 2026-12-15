@@ -18,8 +18,8 @@ def test_primary_replay_parses_provider_payloads_and_annual_calendar(
     tmp_path, year, rows
 ):
     result = compile_weather(tmp_path, year=year)
-    weather = read_epw(result.output_path)
-    receipt = json.loads(Path(result.output_path + ".json").read_text())
+    weather = read_epw(result.path)
+    receipt = json.loads(Path(result.path + ".json").read_text())
     assert result.rows == len(weather) == rows
     assert result.report.weather_classification == "observation_based"
     assert result.report.required_reconstructed_fraction == 0
@@ -35,7 +35,7 @@ def test_primary_replay_parses_provider_payloads_and_annual_calendar(
     assert receipt["raw_response_receipts_complete"] is True
     assert (
         receipt["epw_sha256"]
-        == hashlib.sha256(Path(result.output_path).read_bytes()).hexdigest()
+        == hashlib.sha256(Path(result.path).read_bytes()).hexdigest()
     )
     urls = [r["url"] for r in receipt["raw_responses"]]
     assert any(
@@ -66,12 +66,12 @@ def test_reconstructed_replay_uses_temporal_assessed_donor_and_era5(tmp_path):
         result.report.gap_fallback_sources[0]["method"]
         == "assessed_same_hour_observation"
     )
-    before = read_epw(primary.output_path)
-    after = read_epw(result.output_path)
+    before = read_epw(primary.path)
+    after = read_epw(result.path)
     # Scalar correction reproduces the synthetic source; valid original
     # temperature hours and its requested-year seasonal pattern are preserved.
     assert before.dry_bulb.equals(after.dry_bulb)
-    receipt = json.loads(Path(result.output_path + ".json").read_text())
+    receipt = json.loads(Path(result.path + ".json").read_text())
     assert receipt["raw_response_receipts_complete"] is True
     assert any("open-meteo.com" in r["url"] for r in receipt["raw_responses"])
 
@@ -84,12 +84,12 @@ def test_reanalysis_only_replay_exposes_same_year_provider_identity(tmp_path):
     assert result.report.source_fractions["dry_bulb"] == {"reanalysis": 1.0}
     assert result.report.reanalysis_metadata["model"] == "ERA5"
     assert result.report.required_reconstructed_fraction == 1.0
-    weather = read_epw(result.output_path)
+    weather = read_epw(result.path)
     assert weather.ghi.max() > 300
     assert len(weather) == 8760
-    assert "ERA5-AMY" in Path(result.output_path).read_text().splitlines()[0]
+    assert "ERA5-AMY" in Path(result.path).read_text().splitlines()[0]
     assert (
-        json.loads(Path(result.output_path + ".json").read_text())[
+        json.loads(Path(result.path + ".json").read_text())[
             "raw_response_receipts_complete"
         ]
         is True

@@ -46,7 +46,7 @@ def test_cli_success_passes_radiation_distance(monkeypatch, tmp_path, capsys):
         captured["config"] = config
         return SimpleNamespace(
             rows=8760,
-            output_path=config.output_path,
+            path=config.path,
             interpolated_fraction=0.01,
             report=SimpleNamespace(solar_source="strang"),
         )

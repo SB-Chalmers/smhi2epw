@@ -54,7 +54,7 @@ Modes
    Look the request up. On a miss, build it once using the library's shared
    raw cache, store it, and return it.
 ``local``
-   Build into ``output_dir`` only, without a library, as before.
+   Build into ``directory`` only, without a library, as before.
 ``offline``
    Look up only and raise :class:`smhi2epw.library.LibraryMiss` on a miss. Nothing is
    downloaded, so this suits compute jobs that read a mounted snapshot.

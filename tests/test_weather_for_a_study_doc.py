@@ -66,7 +66,7 @@ def test_offline_steps_run(tmp_path, monkeypatch, capsys):
     output = capsys.readouterr().out
     assert "Gothenburg" in output and "8760 hours" in output
     assert namespace["weather_file"].kind == "AMY"
-    assert namespace["tmy"].output_path.exists()
+    assert namespace["tmy"].path.exists()
     assert len(namespace["report"]) == 48
 
 

@@ -138,7 +138,7 @@ class TmyResult:
 
     Attributes
     ----------
-    output_path : pathlib.Path
+    path : pathlib.Path
         The EPW written.
     sha256 : str
         SHA-256 digest of the written file.
@@ -150,7 +150,7 @@ class TmyResult:
         Selection method, :data:`METHOD`.
     """
 
-    output_path: Path
+    path: Path
     sha256: str
     years: tuple[int, ...]
     selection: tuple[MonthSelection, ...]
@@ -160,7 +160,7 @@ class TmyResult:
         """Summarise the file, years and chosen months, and suggest next steps."""
         months = " ".join(f"{s.month}:{s.year}" for s in self.selection)
         return (
-            f"TmyResult({self.output_path.name}, {self.method}, "
+            f"TmyResult({self.path.name}, {self.method}, "
             f"years {self.years[0]}-{self.years[-1]}, months {months}). "
             "See .selection_table() or assess_tmy()."
         )
@@ -414,7 +414,7 @@ def _publish(text: str, output: Path, overwrite: bool) -> None:
 @logged_operation("weather.typical_year")
 def compile_tmy(
     epw_paths: Sequence[str | os.PathLike[str]],
-    output_path: str | os.PathLike[str],
+    path: str | os.PathLike[str],
     *,
     min_years: int = 10,
     location_tolerance_deg: float = 0.1,
@@ -427,7 +427,7 @@ def compile_tmy(
     epw_paths
         Complete actual-year EPW files for one location, one per year, for
         example from :func:`smhi2epw.compile_epw`. Order does not matter.
-    output_path
+    path
         EPW file to write. Its directory must exist.
     min_years
         Fewest source years accepted. ISO 15927-4 asks for at least ten years
@@ -435,7 +435,7 @@ def compile_tmy(
     location_tolerance_deg
         Largest allowed spread of input latitudes or longitudes, in degrees.
     overwrite
-        If ``False`` (default), refuse to replace an existing ``output_path``.
+        If ``False`` (default), refuse to replace an existing ``path``.
 
     Returns
     -------
@@ -468,7 +468,7 @@ def compile_tmy(
     """
     if min_years < 1:
         raise ValueError("min_years must be at least 1")
-    output = Path(output_path)
+    output = Path(path)
     if output.exists() and not overwrite:
         raise ValidationError(f"'{output}' exists; pass overwrite=True to replace it")
     frames = _load_years(epw_paths)
@@ -491,7 +491,7 @@ def compile_tmy(
     # Read the result back so a malformed typical year is never reported as built.
     read_epw(output, require=_REQUIRED)
     return TmyResult(
-        output_path=output,
+        path=output,
         sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(),
         years=tuple(frames),
         selection=selection,

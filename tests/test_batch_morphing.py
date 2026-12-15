@@ -98,7 +98,7 @@ def test_plan_cross_product_and_no_writes(tmp_path):
         tmp_path / "study",
         compiler_options={"weather_policy": "strict"},
     )
-    assert [(Path(job.output_path).stem, job.year) for job in jobs] == [
+    assert [(Path(job.path).stem, job.year) for job in jobs] == [
         ("gbg_2023", 2023),
         ("gbg_2024", 2024),
         ("sto_2023", 2023),
@@ -120,7 +120,7 @@ def test_plan_cross_product_and_no_writes(tmp_path):
         ([WeatherLocation("a", station_id=1)], [2023, 2023], {}),
         ([WeatherLocation("a", station_id=1)], [True], {}),
         ([WeatherLocation("a", station_id=1)], [1998], {}),
-        ([WeatherLocation("a", station_id=1)], [2023], {"output_path": "other.epw"}),
+        ([WeatherLocation("a", station_id=1)], [2023], {"path": "other.epw"}),
         ([WeatherLocation("a", station_id=1)], [2023], {"typo": True}),
         ([WeatherLocation("a")], [2023], {}),
     ],
@@ -150,13 +150,13 @@ def test_morph_filters_and_records_baseline(
         ),
     )
     assert len(results) == 1
-    assert Path(results[0].output_path).name == f"gothenburg_2023_{scenario}_2080.epw"
+    assert Path(results[0].path).name == f"gothenburg_2023_{scenario}_2080.epw"
     receipt = json.loads(Path(results[0].provenance_path).read_text())
     assert receipt["source_calendar_years"] == [2023]
     assert receipt["future_period"] == 2080
     assert receipt["urban_heat_island"] is False
     assert receipt["weather_classification"] == "morphed_future_scenario"
-    assert read_epw(results[0].output_path).year.eq(2023).all()
+    assert read_epw(results[0].path).year.eq(2023).all()
     assert source.read_bytes() == original
     assert len(list((tmp_path / "future").glob("*.epw"))) == 1
     with pytest.raises(ValidationError, match="overwrite"):
@@ -247,7 +247,7 @@ def test_batch_records_partial_failure_and_checks_whole_plan(tmp_path, monkeypat
         calls.append(config.year)
         if config.year == 2024:
             raise IngestionError("provider unavailable")
-        Path(config.output_path).write_text("completed baseline")
+        Path(config.path).write_text("completed baseline")
         return SimpleNamespace(rows=8760, report=SimpleNamespace(warnings=[]))
 
     monkeypatch.setattr(batch, "compile_epw", compile)
@@ -271,7 +271,7 @@ def test_batch_morphs_every_location_year_and_family(tmp_path, monkeypatch):
     (tmp_path / "fwg.jar").write_bytes(b"fake jar for receipt hashing")
 
     def compile(config):
-        current[0] = _epw(Path(config.output_path), config.year)
+        current[0] = _epw(Path(config.path), config.year)
         return SimpleNamespace(
             rows=expected_rows(config.year), report=SimpleNamespace(warnings=[])
         )
@@ -299,8 +299,14 @@ def test_batch_morphs_every_location_year_and_family(tmp_path, monkeypatch):
     )
     assert len(result.amy_results) == 4
     assert len(result.morph_results) == 8
-    assert len({result.output_path for result in result.morph_results}) == 8
-    assert json.loads(Path(result.manifest_path).read_text())["status"] == "completed"
+    assert len({result.path for result in result.morph_results}) == 8
+    manifest = json.loads(Path(result.manifest_path).read_text())
+    assert manifest["status"] == "completed"
+    # The manifest keeps its key for each future file, whatever the Python field is called.
+    written = {
+        item["output_path"] for job in manifest["jobs"] for item in job["morphed"]
+    }
+    assert written == {result.path for result in result.morph_results}
 
 
 def test_missing_runtime_fails_before_compilation(tmp_path, monkeypatch):
@@ -322,9 +328,9 @@ def test_batch_publication_preserves_a_concurrent_writer(tmp_path, monkeypatch):
 
     def compile(config):
         target.write_bytes(b"concurrent writer")
-        Path(config.output_path).write_bytes(b"new compilation")
+        Path(config.path).write_bytes(b"new compilation")
         return SimpleNamespace(
-            output_path=config.output_path,
+            path=config.path,
             rows=8760,
             report=SimpleNamespace(warnings=[]),
         )
@@ -350,7 +356,7 @@ def test_batch_real_compiler_receipt_uses_published_paths(tmp_path, monkeypatch)
     result = compile_amy_batch(
         [WeatherLocation("fixture", latitude=57.7, longitude=12.0)], [2023], tmp_path
     )
-    output = result.amy_results[0].output_path
+    output = result.amy_results[0].path
     receipt = json.loads(Path(output + ".json").read_text())
     assert receipt["configuration"]["output_path"] == output
     assert receipt["configuration"]["provenance_path"] == output + ".json"
@@ -477,8 +483,8 @@ def test_real_pyfwg_api_with_simulated_java(
     )
     assert len(results) == 1 and len(commands) == 2
     assert backend.__version__ == "0.4.0"
-    assert read_epw(results[0].output_path).minute.eq(60).all()
-    assert read_epw(results[0].output_path).year.eq(2023).all()
+    assert read_epw(results[0].path).minute.eq(60).all()
+    assert read_epw(results[0].path).year.eq(2023).all()
     assert read_epw(source).minute.eq(60).all()
 
 
@@ -575,7 +581,7 @@ def test_real_fwg_generates_valid_weather(tmp_path, family, variable, scenario, 
     """Require real supplied executables when this integration gate is selected."""
     jar = os.environ.get(variable)
     assert jar, f"set {variable} to a real FWG JAR before selecting the fwg gate"
-    source = Path(compile_weather(tmp_path / "baseline").output_path)
+    source = Path(compile_weather(tmp_path / "baseline").path)
     before = read_epw(source)
     source_hash = morphing.file_sha256(source)
     outputs = morph_epw(
@@ -586,7 +592,7 @@ def test_real_fwg_generates_valid_weather(tmp_path, family, variable, scenario, 
         ),
     )
     assert len(outputs) == 1
-    weather = read_epw(outputs[0].output_path)
+    weather = read_epw(outputs[0].path)
     assert len(weather) == 8760
     assert weather.dry_bulb.notna().all()
     assert not weather.dry_bulb.equals(before.dry_bulb)

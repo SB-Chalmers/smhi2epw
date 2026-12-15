@@ -17,7 +17,7 @@ alongside simulation inputs so the weather file can be reproduced later.
 
    config = EPWConfig(
        year=2023,
-       output_path=str(output),
+       path=str(output),
        city="Gothenburg",
        latitude=57.7156,
        longitude=11.9924,
