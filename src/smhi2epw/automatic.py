@@ -396,6 +396,7 @@ def _finish_solar(
     """Close radiation per hour using provided direct values or Erbs estimates."""
     direct, clamped = P._finalize_solar(frame, ghi, measured, lat, lon)
     frame.attrs["automatic_clamped_dni_hours"] = clamped
+    frame.attrs["automatic_erbs_fallback_hours"] = P.erbs_hours(direct)
     del frame[C.METOBS_RADIATION_COLUMN]
     reanalysis_hours = int((tags["ghi"] == "reanalysis").sum())
     if reanalysis_hours:
@@ -405,11 +406,13 @@ def _finish_solar(
             else "mixed"
         )
     elif measured.all():
-        solar_source = "measured+strang_partition" if direct.all() else "measured+erbs"
+        solar_source = P.solar_label(
+            direct, "measured+strang_partition", "measured+erbs"
+        )
     elif measured.any() and not measured[tags["ghi"] != "physical"].all():
         solar_source = "mixed"
     else:
-        solar_source = "strang" if direct.all() else "strang_ghi+erbs"
+        solar_source = P.solar_label(direct, "strang", "strang_ghi+erbs")
     frame.attrs["automatic_solar_source"] = solar_source
     if not direct.all():
         warn(

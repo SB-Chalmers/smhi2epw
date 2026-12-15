@@ -46,7 +46,12 @@ class ProcessingReport:
     solar_source
         One of ``"strang"``, ``"measured+strang_partition"``,
         ``"strang_ghi+erbs"``, ``"measured+erbs"``, ``"era5"``, or
-        ``"mixed"`` for solar assembled from different hourly sources.
+        ``"mixed"`` for solar assembled from different hourly sources. An
+        ``+erbs`` label means Erbs supplied DNI in most hours; a few fallback
+        hours keep the main label and are counted in ``erbs_fallback_hours``.
+    erbs_fallback_hours
+        Hours whose DNI was estimated from GHI with Erbs because no usable
+        supplied DNI existed.
     linear_filled_hours, diurnal_filled_hours
         Filled-hour counts by column and method.
     max_gap_hours
@@ -86,6 +91,7 @@ class ProcessingReport:
     missing_columns: List[str] = field(default_factory=list)
     cloud_available: bool = False
     solar_source: str = "strang"
+    erbs_fallback_hours: int = 0
     linear_filled_hours: Dict[str, int] = field(default_factory=dict)
     diurnal_filled_hours: Dict[str, int] = field(default_factory=dict)
     max_gap_hours: Dict[str, int] = field(default_factory=dict)
@@ -755,6 +761,22 @@ def _finalize_solar(
     return direct | dark, clamped
 
 
+def erbs_hours(direct) -> int:
+    """Count hours whose DNI came from Erbs rather than a supplied value."""
+    return int((~np.asarray(direct, dtype=bool)).sum())
+
+
+def solar_label(direct, supplied: str, erbs: str) -> str:
+    """Name the solar source by what most hours use.
+
+    ``erbs`` only when Erbs supplied DNI in more than half the hours, so a
+    few fallback hours do not relabel a year of supplied direct irradiance.
+    The fallback count is reported separately as ``erbs_fallback_hours``.
+    """
+    flags = np.asarray(direct, dtype=bool)
+    return erbs if 2 * erbs_hours(flags) > len(flags) else supplied
+
+
 def apply_solar(
     frame: pd.DataFrame,
     lat: float,
@@ -801,12 +823,13 @@ def apply_solar(
         direct, clamped = _finalize_solar(frame, ghi, measured, lat, lon)
         if report is not None:
             report.clamped_dni_hours = clamped
+            report.erbs_fallback_hours = erbs_hours(direct)
             if measured.any():
-                report.solar_source = (
-                    "measured+strang_partition" if direct.all() else "measured+erbs"
+                report.solar_source = solar_label(
+                    direct, "measured+strang_partition", "measured+erbs"
                 )
             else:
-                report.solar_source = "strang" if direct.all() else "strang_ghi+erbs"
+                report.solar_source = solar_label(direct, "strang", "strang_ghi+erbs")
     if report is not None:
         residual = np.abs(frame["ghi"] - (frame["dhi"] + frame["dirh"]))
         report.energy_balance_max_residual = (

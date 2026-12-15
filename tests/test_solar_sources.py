@@ -181,3 +181,45 @@ def test_partial_2017_beam_request_starts_at_provider_availability():
     before = (window[0], pd.Timestamp("2017-04-17 23:00", tz="UTC"))
     assert I.fetch_strang_parameter(59.3, 18.0, 121, "dirh", before, client).empty
     assert len(client.urls) == 1
+
+
+def three_hour_frame(missing_dni):
+    """Low-sun STRÅNG means plus a third hour, with DNI removed where asked."""
+    frame = pd.concat([low_sun_frame(), low_sun_frame().iloc[[1]]])
+    frame.index = pd.DatetimeIndex(
+        ["2023-12-01 11:00", "2023-12-01 12:00", "2023-12-01 13:00"], tz="UTC"
+    )
+    frame.loc[frame.index[missing_dni], ["dni", "dirh"]] = np.nan
+    return frame
+
+
+@pytest.mark.parametrize("measured", [False, True])
+def test_one_erbs_fallback_hour_keeps_the_supplied_label(measured):
+    frame = three_hour_frame([1])
+    if measured:
+        frame["ghi_measured"] = frame.ghi
+    report = P.ProcessingReport()
+    P.apply_solar(frame, 65.0, 20.0, report)
+    expected = "measured+strang_partition" if measured else "strang"
+    assert report.solar_source == expected
+    assert report.erbs_fallback_hours == 1
+
+
+def test_erbs_label_when_most_hours_fall_back():
+    frame = three_hour_frame([0, 1])
+    report = P.ProcessingReport()
+    P.apply_solar(frame, 65.0, 20.0, report)
+    assert report.solar_source == "strang_ghi+erbs"
+    assert report.erbs_fallback_hours == 2
+
+
+def test_automatic_path_counts_erbs_fallback_hours():
+    frame = three_hour_frame([2])
+    measured = pd.Series(True, index=frame.index)
+    tags = pd.DataFrame({"ghi": "primary"}, index=frame.index)
+    frame["ghi_measured"] = frame.ghi
+    report = P.ProcessingReport()
+    A._finish_solar(frame, frame.ghi.copy(), measured, tags, 65.0, 20.0, report)
+    assert frame.attrs["automatic_solar_source"] == "measured+strang_partition"
+    assert frame.attrs["automatic_erbs_fallback_hours"] == 1
+    assert any(item["code"] == "solar_decomposition" for item in report.warnings)
