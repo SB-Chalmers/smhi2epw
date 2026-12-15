@@ -25,6 +25,7 @@ from .morphing import (
     _selection,
     morph_epw,
 )
+from .provenance import _receipt_fields
 
 
 @dataclass(frozen=True)
@@ -367,7 +368,7 @@ def compile_amy_batch(
                 future = Path(job.path).parent / "future" / config.family
                 outputs = morph_epw(job.path, future, config)
                 result.morph_results.extend(outputs)
-                entry["morphed"].extend(asdict(output) for output in outputs)
+                entry["morphed"].extend(_receipt_fields(output) for output in outputs)
                 write_json(manifest, payload, overwrite=True)
             entry["status"] = "completed"
             write_json(manifest, payload, overwrite=True)

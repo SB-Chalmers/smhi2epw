@@ -300,7 +300,13 @@ def test_batch_morphs_every_location_year_and_family(tmp_path, monkeypatch):
     assert len(result.amy_results) == 4
     assert len(result.morph_results) == 8
     assert len({result.path for result in result.morph_results}) == 8
-    assert json.loads(Path(result.manifest_path).read_text())["status"] == "completed"
+    manifest = json.loads(Path(result.manifest_path).read_text())
+    assert manifest["status"] == "completed"
+    # The manifest keeps its key for each future file, whatever the Python field is called.
+    written = {
+        item["output_path"] for job in manifest["jobs"] for item in job["morphed"]
+    }
+    assert written == {result.path for result in result.morph_results}
 
 
 def test_missing_runtime_fails_before_compilation(tmp_path, monkeypatch):
