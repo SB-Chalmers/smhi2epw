@@ -73,3 +73,18 @@ def test_weather_worker_events_keep_parent_context(tmp_path, caplog):
         r.epsm_context["parent_operation_id"] == ingest.epsm_context["operation_id"]
         for r in fetches
     )
+
+
+def test_compile_steps_log_named_events_in_the_operation(tmp_path, caplog):
+    from fixtures.provider_replay import compile_weather
+
+    with caplog.at_level(logging.DEBUG):
+        compile_weather(tmp_path, log_context={"study_id": "weather-steps"})
+    written = [
+        r
+        for r in caplog.records
+        if getattr(r, "epsm_event", "") == "weather.epw.written"
+    ]
+    assert len(written) == 1
+    assert written[0].epsm_context["study_id"] == "weather-steps"
+    assert written[0].epsm_context["operation_id"]

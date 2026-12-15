@@ -9,7 +9,6 @@ Standard Time conversion belongs to :mod:`smhi2epw.export`.
 
 from __future__ import annotations
 
-import logging
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
@@ -17,10 +16,11 @@ import numpy as np
 import pandas as pd
 
 from . import constants as C
+from ._logging import context_logger
 from .errors import DataGapError
 from .solar import erbs_decomposition, interval_solar_geometry
 
-log = logging.getLogger("smhi2epw")
+log = context_logger("smhi2epw")
 
 
 @dataclass
@@ -893,7 +893,8 @@ def process(
             if measured_required:
                 raise
             log.warning(
-                "auto-selected measured GHI has an unfillable gap; falling back to STRÅNG"
+                "auto-selected measured GHI has an unfillable gap; falling back to STRÅNG",
+                extra={"epsm_event": "weather.solar.fallback_to_strang"},
             )
             frame[measured_column] = np.nan
         else:
