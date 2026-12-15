@@ -1,5 +1,12 @@
 # Unreleased
 
+## Documentation
+
+- [Weather for a study](docs/weather-for-a-study.md) is a researcher guide: actual or
+  typical year, building a file for a site, reading EPWs, reusing files through the
+  library, building and checking a typical year, and the Göteborg typical-year check.
+  Its offline steps run as a test (#56).
+
 ## Renamed or removed
 
 The top level of `smhi2epw` is now a short list: `get_weather`, `compile_epw`,
