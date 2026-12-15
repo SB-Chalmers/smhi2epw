@@ -82,3 +82,20 @@ def test_weather_objects_offer_bounded_loaded_inspection(tmp_path, monkeypatch):
         assert "\n" not in repr(item) and "\n" not in str(item)
         assert isinstance(item.summary(), dict)
     assert objects[0].summary()["name"] == unusual
+
+
+def test_printouts_end_with_the_next_step():
+    from smhi2epw.compiler import CompileResult
+
+    unusual = "name\n\\'\t😀" * 200
+    result = CompileResult("out/gothenburg.epw", 8760, None, 0.0123, None, None)
+    text = repr(result)
+    assert "gothenburg.epw" in text and "8760 rows" in text and "1.2% filled" in text
+    assert "reanalysis" in text and text.endswith(
+        "Next: read_epw(result.output_path) or result.report"
+    )
+    assert len(repr(CompileResult(unusual, 8784, None, 0.5, None, None))) <= 160
+    assert repr(MorphResult(unusual, unusual, "ssp245", 2050, unusual)).endswith(
+        "read_epw(result.output_path)"
+    )
+    assert repr(BatchResult([], [], unusual)).endswith("See .amy_results")

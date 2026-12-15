@@ -11,6 +11,7 @@ derive the weather fields, and delegates the final atomic write to
 from __future__ import annotations
 
 import math
+import reprlib
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -186,6 +187,15 @@ class CompileResult:
     target_longitude: Optional[float] = None
     target_elevation_m: Optional[float] = None
     pressure_method: str = C.PRESSURE_METHOD
+
+    def __repr__(self) -> str:
+        """Summarise the file, station and filled share, and suggest the next step."""
+        station = self.station.station_id if self.station is not None else "reanalysis"
+        return (
+            f"CompileResult({reprlib.repr(Path(self.output_path).name)}, {self.rows} rows, "
+            f"station {station}, {self.interpolated_fraction:.1%} filled). "
+            "Next: read_epw(result.output_path) or result.report"
+        )
 
 
 def _validate_config(config: EPWConfig) -> None:

@@ -1,5 +1,9 @@
 # Unreleased
 
+Printing a `CompileResult` gives one line with the file, row count, station and
+filled share, ending with the next step (`read_epw(result.output_path)`).
+`MorphResult` and `BatchResult` printouts also end with a next step (#26).
+
 `compile_epw` no longer raises pandas 4 deprecation warnings (`DatetimeIndex.dayofyear`,
 `DataFrame.drop(inplace=True)`) (#43).
 

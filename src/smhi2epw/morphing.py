@@ -133,7 +133,10 @@ class MorphResult:
 
     def __repr__(self) -> str:
         """Show the scenario and period with a shortened output reference."""
-        return f"MorphResult(scenario={reprlib.repr(self.scenario)}, period={reprlib.repr(self.period)}, output={reprlib.repr(self.output_path)})"
+        return (
+            f"MorphResult(scenario={reprlib.repr(self.scenario)}, period={reprlib.repr(self.period)}, "
+            f"output={reprlib.repr(self.output_path)}). Next: read_epw(result.output_path)"
+        )
 
     def __str__(self) -> str:
         """Return the same bounded description for ordinary printing."""
