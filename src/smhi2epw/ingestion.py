@@ -250,12 +250,14 @@ class CachedClient:
         """
         path = self._cache_path(url, suffix)
         if path and self._cache_valid(path):
-            log.debug("cache hit: %s", url)
+            log.debug(
+                "cache hit: %s", url, extra={"epsm_event": "weather.provider.cache_hit"}
+            )
             with open(path, "r", encoding="utf-8") as fh:
                 text = fh.read()
             self._record_response(url, suffix, text, cached=True)
             return text
-        log.debug("GET %s", url)
+        log.debug("GET %s", url, extra={"epsm_event": "weather.provider.request"})
         try:
             resp = self.session.get(url, timeout=self.timeout)
             resp.raise_for_status()
@@ -591,6 +593,7 @@ def find_nearest_station(
                 slat,
                 slon,
                 _haversine_km(lat, lon, slat, slon),
+                extra={"epsm_event": "weather.station.selected"},
             )
             return get_station_metadata(sid, client, year=year)
 
@@ -659,6 +662,7 @@ def find_nearest_radiation_station(
         nearest["key"],
         nearest.get("name", "?"),
         dist,
+        extra={"epsm_event": "weather.radiation_station.selected"},
     )
     return int(nearest["key"]), dist
 
@@ -1050,7 +1054,12 @@ def ingest(
                         "variable": column,
                     }
                 )
-                log.warning("optional source '%s' unavailable: %s", column, exc)
+                log.warning(
+                    "optional source '%s' unavailable: %s",
+                    column,
+                    exc,
+                    extra={"epsm_event": "weather.source.unavailable"},
+                )
                 collected[column] = pd.Series(dtype=float, name=column)
 
     # Continuous hourly UTC grid spanning the year plus the boundary buffer.

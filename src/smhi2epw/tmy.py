@@ -33,16 +33,16 @@ Examples
 from __future__ import annotations
 
 import json
-import logging
 import re
 from dataclasses import asdict, dataclass
 from importlib.resources import files
 from typing import Iterable, Optional
 
+from ._logging import context_logger
 from .errors import IngestionError, ValidationError
 from .ingestion import CachedClient
 
-log = logging.getLogger(__name__)
+log = context_logger(__name__)
 
 ONEBUILDING_BASE = "https://climate.onebuilding.org"
 #: OneBuilding's TMYx station index for WMO Region 6 (Europe), in KML.
@@ -283,7 +283,12 @@ def tmy_references(
     except IngestionError as exc:
         if not offline_fallback or code not in _SNAPSHOTS:
             raise
-        log.warning("using bundled OneBuilding snapshot for %s: %s", code, exc)
+        log.warning(
+            "using bundled OneBuilding snapshot for %s: %s",
+            code,
+            exc,
+            extra={"epsm_event": "weather.tmy.snapshot_used"},
+        )
         refs = _snapshot(code)
     if newest_only:
         refs = _newest(refs)

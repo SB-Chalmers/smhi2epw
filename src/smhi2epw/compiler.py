@@ -439,6 +439,7 @@ def compile_epw(
             "coastal/Atlantic/high-altitude/Baltic locations)",
             request_lat,
             request_lon,
+            extra={"epsm_event": "weather.solar.outside_sweden"},
         )
 
     if meta is not None:
@@ -448,6 +449,7 @@ def compile_epw(
             meta.name,
             request_lat,
             request_lon,
+            extra={"epsm_event": "weather.station.resolved"},
         )
 
     # 2. Explicit radiation requirements remain fatal only in strict mode.
@@ -556,10 +558,13 @@ def compile_epw(
     log.info(
         "interpolated %.3f%% of observation samples",
         report.total_interpolated_fraction * 100.0,
+        extra={"epsm_event": "weather.recovery.interpolated"},
     )
     if report.missing_columns:
         log.warning(
-            "optional columns missing/sparse: %s", ", ".join(report.missing_columns)
+            "optional columns missing/sparse: %s",
+            ", ".join(report.missing_columns),
+            extra={"epsm_event": "weather.columns.missing"},
         )
     log.info(
         "solar source: %s; cloud data %s; clamped %d DNI hours; "
@@ -568,6 +573,7 @@ def compile_epw(
         "available" if report.cloud_available else "unavailable",
         report.clamped_dni_hours,
         report.energy_balance_max_residual,
+        extra={"epsm_event": "weather.solar.summary"},
     )
 
     # 5. Shift UTC -> LST and write the EPW.
@@ -602,12 +608,22 @@ def compile_epw(
                 "COMMENTS 2,ERA5 / Copernicus Climate Change Service via Open-Meteo (CC BY 4.0). Reanalysis estimates; not station observations."
             )
     rows = export.write_epw(config.output_path, header, lst_frame, config.year)
-    log.info("wrote %d rows -> %s (validated)", rows, config.output_path)
+    log.info(
+        "wrote %d rows -> %s (validated)",
+        rows,
+        config.output_path,
+        extra={"epsm_event": "weather.epw.written"},
+    )
 
     strang_res = next(
         label for cutoff, label in C.STRANG_RESOLUTION_BY_YEAR if config.year >= cutoff
     )
-    log.info("STRÅNG spatial resolution for %d: %s", config.year, strang_res)
+    log.info(
+        "STRÅNG spatial resolution for %d: %s",
+        config.year,
+        strang_res,
+        extra={"epsm_event": "weather.solar.resolution"},
+    )
 
     result = CompileResult(
         output_path=config.output_path,
@@ -645,5 +661,10 @@ def compile_epw(
                 f"Valid EPW returned but provenance receipt could not be written: {exc}",
             )
     for warning in report.warnings:
-        log.warning("%s: %s", warning["code"], warning["message"])
+        log.warning(
+            "%s: %s",
+            warning["code"],
+            warning["message"],
+            extra={"epsm_event": "weather.compile.warning"},
+        )
     return result
