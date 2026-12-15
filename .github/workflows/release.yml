@@ -244,6 +244,9 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       id-token: write
+    environment:
+      name: pypi
+      url: https://pypi.org/project/smhi2epw/
     steps:
       - uses: actions/download-artifact@v4
         with:
