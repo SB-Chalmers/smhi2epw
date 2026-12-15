@@ -749,7 +749,7 @@ def read_epw(
             )
 
     fields = list(zip(*data_rows)) if data_rows else [()] * len(EPW_COLUMNS)
-    columns = {}
+    columns: dict[str, object] = {}
     for column, values in zip(EPW_COLUMNS, fields):
         if column in _TEXT_COLUMNS:
             columns[column] = pd.array(values, dtype="string")
