@@ -65,7 +65,7 @@ the other EPSM packages, so PyPI's trusted publisher can be limited to that
 environment and a reviewer can be required before publishing (#30).
 
 Printing a `CompileResult` gives one line with the file, row count, station and
-filled share, ending with the next step (`read_epw(result.output_path)`).
+filled share, ending with the next step (`read_epw(result.path)`).
 `MorphResult` and `BatchResult` printouts also end with a next step (#26).
 
 `compile_epw` no longer raises pandas 4 deprecation warnings (`DatetimeIndex.dayofyear`,
