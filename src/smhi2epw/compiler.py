@@ -141,6 +141,16 @@ class EPWConfig:
     gap_fallback_max_stations: int = 3
     weather_policy: str = "automatic"
 
+    def __repr__(self) -> str:
+        """Return one short line that names the next step."""
+        path = str(self.output_path)
+        if len(path) > 60:
+            path = "…" + path[-59:]
+        return (
+            f"EPWConfig(year={self.year}, output_path={path!r}, "
+            f"station_id={self.station_id}; try compile_epw(config))"
+        )
+
 
 @dataclass
 class CompileResult:
