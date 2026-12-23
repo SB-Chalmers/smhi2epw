@@ -578,6 +578,33 @@ def test_requested_coordinates_drive_solar_and_header(tmp_path):
     assert ",60.0000,17.0000," in out.read_text().splitlines()[0]
 
 
+@pytest.mark.parametrize(
+    ("offset", "station_id", "warned"),
+    [(0.1, None, False), (0.37, None, True), (0.37, STATION_ID, False)],
+)
+def test_a_distant_automatic_station_is_reported(tmp_path, offset, station_id, warned):
+    result = compile_epw(
+        EPWConfig(
+            weather_policy="strict",
+            station_id=station_id,
+            latitude=LAT + offset,
+            longitude=LON,
+            year=YEAR,
+            path=str(tmp_path / "site.epw"),
+            cache_dir=None,
+        ),
+        client=FakeClient(),
+    )
+    messages = [
+        item["message"]
+        for item in result.report.warnings
+        if item["code"] == "distant_station"
+    ]
+    assert bool(messages) == warned
+    if warned:
+        assert "Synthetic Station" in messages[0] and "41 km" in messages[0]
+
+
 def test_radiation_station_radius_falls_back_to_strang(tmp_path):
     class FarRadiationClient(FakeClient):
         def get_json(self, url):

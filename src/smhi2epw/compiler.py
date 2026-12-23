@@ -432,6 +432,22 @@ def compile_epw(
         assert meta is not None
         request_lat, request_lon = meta.latitude, meta.longitude
     distance = meta.distance_km(request_lat, request_lon) if meta is not None else None
+    if (
+        config.station_id is None
+        and meta is not None
+        and distance is not None
+        and distance > C.DISTANT_STATION_KM
+    ):
+        automatic.warn(
+            recovery_report,
+            "distant_station",
+            f"The nearest SMHI station with data for {config.year}, {meta.name} "
+            f"({meta.station_id}), is {distance:.0f} km from the requested point; its "
+            "temperature, humidity and wind may differ from the site's. "
+            "list_stations() shows the others, and station_id chooses one",
+            station_id=meta.station_id,
+            distance_km=round(distance, 1),
+        )
     target_elevation = config.target_elevation_m
     if target_elevation is None and meta is not None:
         target_elevation = meta.elevation

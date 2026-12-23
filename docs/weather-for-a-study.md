@@ -50,6 +50,10 @@ Open-Meteo. Read the receipt before you use a file, and read
 calibration or event analysis. Pass `weather_policy="strict"` to stop instead
 of filling.
 
+When you give coordinates only, the nearest station with data for the year is used. If it
+is more than 25 km away, the log and the quality report say which one it is and how far.
+Choose another with `station_id` if it does not represent the site.
+
 To find a station near a site, `list_stations()` returns the SMHI station
 catalogue. For many places or years in one call, use `compile_amy_batch`.
 

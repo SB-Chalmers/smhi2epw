@@ -99,6 +99,9 @@ MAX_GAP_HOURS = 48
 # longer general-weather outages go to ERA5. A donor that matches ordinary
 # hours can still be badly biased through a week-long heatwave or cold spell.
 DONOR_MAX_GAP_HOURS = 48
+# A station chosen for given coordinates is reported as distant beyond this. Local
+# climate, above all coast against inland, can differ clearly over such a distance.
+DISTANT_STATION_KM = 25.0
 # Automatic mode: solar outages longer than this go to ERA5 rather than
 # daily profiles. Measured on the raw series, before night hours are zeroed.
 SOLAR_TEMPORAL_MAX_GAP_HOURS = 3
