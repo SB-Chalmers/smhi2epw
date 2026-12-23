@@ -1,5 +1,11 @@
 # Unreleased
 
+## A distant weather station is reported
+
+- When only coordinates are given and the nearest SMHI station with data is more than
+  25 km away, the log and the quality report name the station and its distance. The
+  weather values do not change (#68).
+
 ## Printouts
 
 - `EPWConfig` prints as one short line with its year, output file and station, and names
